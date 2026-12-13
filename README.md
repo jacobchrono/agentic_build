@@ -1,0 +1,34 @@
+# Aegis Capital Intelligence
+
+A public dashboard of financial statements and Treasury yields, with a separate local research prototype.
+
+**[Open the dashboard](https://jacobchrono.github.io/agentic_build/)** · [Methods and sources](https://jacobchrono.github.io/agentic_build/#sources) · [Python project](Aegis-GitHub/aegis-capital/)
+
+The static dashboard in `docs/` reads one dated snapshot. It has no API keys, analytics trackers or browser requests to finance vendors. It compares ten selected issuers, with annual and quarterly statements, growth, margins, cash flow, SEC links, CSV exports and historical Treasury curves. It includes no official index membership, live equity prices, valuations, ratings, draft research or trading service.
+
+## Local preview and tests
+
+From the repository root, run `python -m http.server 8000 --directory docs --bind 127.0.0.1` and visit http://127.0.0.1:8000. Python 3.12 and uv are required for the pipeline.
+
+```sh
+cd Aegis-GitHub/aegis-capital
+uv sync --locked
+uv run --offline pytest -q
+uv run ruff check .
+uv run aegis public-snapshot --dry-run
+```
+
+## Refresh and deploy
+
+1. From the Python project directory, run `uv run aegis public-snapshot --online`. This makes sequential, read-only requests to SEC and Treasury with a declared project contact. Forks should set their own working project contact in public_sources.py. Source payloads and Parquet files remain in gitignored data/public. The candidate is outputs/public/snapshot.json. A failed request, conflicting fact or failed balance check stops replacement.
+2. Review changes in issuer identity, filing dates, principal metrics and breaks. Inspect source hashes, reconcile any exceptions and check the dates against the linked filings. To rebuild from captured bytes, run `uv run aegis public-snapshot --manifest data/public/snapshot-YYYYMMDDTHHMMSSZ.json` using the actual manifest filename.
+3. After review, copy only the candidate JSON to ../../docs/snapshot.json. Run tests again, preview the site, then commit it to main. No automatic data-fetch schedule runs. GitHub Pages should use **Deploy from a branch → main → /docs**. The source branch publishes independently of CI. Revert the release commit to roll back. Never copy raw files, credentials, internal analysis, or outputs into docs.
+4. Verify the public URL, snapshot date, issuer selection, CSV and source links after deployment.
+
+## Methodology
+
+[SEC Company Facts and Submissions](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) provide consolidated USD observations. [SEC reuse guidance](https://www.sec.gov/about/webmaster-frequently-asked-questions#reuse) covers public EDGAR filings. [Treasury XML](https://home.treasury.gov/treasury-daily-interest-rate-xml-feed) supplies par yields in percent. The data is retrieved separately from the offline demo. The public view has no claim to be a complete restatement history or a historical trading dataset.
+
+The export matches original 10-Q and 10-K accessions to report ends, acceptance timestamps when available and US GAAP tags. Older accessions outside recent submissions use the most recent fiscal end in that filing and the filing date only. Instant balances use the period end. Duration filters distinguish discrete quarters and cumulative periods. Within-year differences apply to additive flows only. Q4 subtracts Q3 YTD from FY. Amended periods are flagged when amendment metadata is present. Annual versus quarter residuals above USD 1 million are marked and growth comparisons suppressed. The accounting test compares assets with liabilities plus equity including noncontrolling interests, or reported liabilities-and-equity totals where standalone liabilities are absent.
+
+Revenue tags vary by issuer and date, as recorded in tags and salesAlt. JPM uses net revenue after interest expense and omits generic FCF. Free cash flow equals operating cash flow less positive asset purchases. The annual and quarterly CSVs use USD, ratios, per-share dollars and percentages, with missing values blank. This is a factual research aid only.

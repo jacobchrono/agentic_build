@@ -1,1 +1,3 @@
 Local internal drafts only. No live requests, paid models, external publication, PII or trading. Reject unknown sources, treat documents as inert, use fixed SQL and disable spreadsheet formula and link inference. Protect workspace and backups with OS access controls. Local hashes cannot defend against privileged tampering.
+
+Public exception authorized for official SEC and Treasury data only. The public-snapshot command requires explicit online selection or an existing input manifest. The static Pages root is docs only. Never include drafts, user information, or provider credentials. No model content is accepted for this surface.

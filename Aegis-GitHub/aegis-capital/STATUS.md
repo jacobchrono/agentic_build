@@ -8,3 +8,6 @@ Current run outputs/draft/2025/Q1/0b45774c86f7d787, snapshot ef216f5c1eea2f5caad
 Next command in cloud shell: UV_CACHE_DIR=/tmp/aci-cache uv run --offline pytest -q
 Next development work is provider rights validation, robust identity intervals and verified submissions-to-companyfacts joins before pilot. No entitlement inferred.
 OpenOffice 4.1.17 local headless conversion. Three ODS and six ODT drafts reopened. Sample data ranges checked across conversion. 30 independent numeric checks passed, .venv/bin/pytest -q passed 13, .venv/bin/ruff check . passed. Binance BTCUSDT spot metadata only, no ingestion. Next command .venv/bin/pytest -q.
+
+Public data milestone. SEC Company Facts, submissions, listing verification and Treasury XML fetched for a separate ten-company snapshot. Offline tests passed (16). Public data only. XOM CIK mismatch excluded, JNJ FY ending 2023-12-31 flagged for sales reconciliation. See public methodology for exceptions.
+Full online CLI run matched all 23 source hashes. Snapshot 2026-12-13, 10 issuers, 60 fiscal years, 200 quarters and 486 Treasury observations. 17 local tests passed, Ruff passed. Chromium 1440 and 390 px checked navigation, filtering, company selection, CSV download, and yield history. Next command from Python directory: uv run --offline pytest -q

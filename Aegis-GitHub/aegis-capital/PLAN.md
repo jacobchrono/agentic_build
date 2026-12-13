@@ -26,3 +26,6 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 - [ ] M4 audience exports, full dashboard scope, desktop QA and authenticated hash approval
 - [ ] M5–M8 follow section 19 after prerequisites
 - [x] M4 supplement — Apache OpenOffice Calc and Writer exports and Q1 model review. Visual desktop QA remains open.
+
+- [x] Public data pilot, SEC filing links, Treasury history, web comparison and source notes
+- [ ] Follow up with issuer succession review, point-in-time restatement history, licensed quotes and benchmark rights. Keep external research drafts gated.

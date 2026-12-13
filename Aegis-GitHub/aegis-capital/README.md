@@ -1,6 +1,6 @@
 # Aegis Capital Intelligence
 
-Local research prototype. All examples are synthetic and restricted to internal drafts.
+The local demo uses only synthetic data. The public data-only dashboard is documented in the repository root.
 Use Python 3.12 and uv from the repository root on PowerShell or WSL. In this cloud shell first run `export UV_CACHE_DIR=/tmp/aci-cache`. Initial synchronization needs access to the package index or a populated cache.
 
 ```
@@ -12,7 +12,7 @@ uv run ruff check .
 uv run aegis demo --offline
 ```
 
-The demo prints the draft directory. Open ACI_Market_Intelligence_20250331.xlsx first. Use Directory to navigate and filter Company Explorer by issuer. ACI_Quarterly_2025_Q1.xlsx covers individual quarter returns. The outlook and SIM1–SIM5 Word files share the same valuation table inputs. Use manifest.json to identify the snapshot and files. The only supported demo cutoff is 2025-03-31T23:59:59Z. --dry-run prints environment and zero model cost without running analytics. No online mode exists.
+The demo prints the draft directory. Open ACI_Market_Intelligence_20250331.xlsx first. Use Directory to navigate and filter Company Explorer by issuer. ACI_Quarterly_2025_Q1.xlsx covers individual quarter returns. The outlook and SIM1–SIM5 Word files share the same valuation table inputs. Use manifest.json to identify the snapshot and files. The only supported demo cutoff is 2025-03-31T23:59:59Z. --dry-run prints environment and zero model cost without running analytics. The demo has no online mode.
 
 ## Repository map
 
@@ -28,7 +28,7 @@ The demo prints the draft directory. Open ACI_Market_Intelligence_20250331.xlsx 
 
 ## Source boundary
 
-No provider network connections. load_local(path, kind, authorized=True) requires the operator to independently confirm internal rights before parsing CSV or Parquet. These frames cannot enter the demo. Column contracts follow.
+The offline demo has no provider network connections. For public SEC and Treasury ingestion, see the [root instructions](../../README.md). load_local(path, kind, authorized=True) requires the operator to independently confirm internal rights before parsing CSV or Parquet. These frames cannot enter the demo. Column contracts follow.
 
 - Membership uses security, issuer, ticker, index_id, effective, until (nullable exclusive end), available_at, provider, confidence.
 - Market uses security, session, available_at, open, high, low, close, adjusted, volume, currency (USD).
