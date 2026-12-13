@@ -29,3 +29,5 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 
 - [x] Public data pilot, SEC filing links, Treasury history, web comparison and source notes
 - [ ] Follow up with issuer succession review, point-in-time restatement history, licensed quotes and benchmark rights. Keep external research drafts gated.
+- [x] Extend public dashboard to 56 selected companies with industry filtering and issuer-specific accounting checks
+- [ ] Recheck DUK, NEE, PLD and SO after fresher Company Facts arrive, including utility and REIT mappings

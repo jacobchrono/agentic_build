@@ -637,3 +637,33 @@ footer {
     gap: 2px;
   }
 }
+
+select.company {
+  width: 94px;
+}
+#results {
+  max-height: min(68vh, 740px);
+}
+#results thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+#results thead th:first-child {
+  z-index: 3;
+}
+#industry {
+  width: 175px;
+}
+@media (max-width: 540px) {
+  #filter,
+  #industry {
+    width: 100%;
+  }
+  #industry {
+    flex: 1;
+  }
+  #clearFilters {
+    order: -1;
+  }
+}

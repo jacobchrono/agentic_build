@@ -4,7 +4,7 @@ A public dashboard of financial statements and Treasury yields, with a separate 
 
 **[Open the dashboard](https://jacobchrono.github.io/agentic_build/)** · [Methods and sources](https://jacobchrono.github.io/agentic_build/#sources) · [Python project](Aegis-GitHub/aegis-capital/)
 
-The static dashboard in `docs/` reads one dated snapshot. It has no API keys, analytics trackers or browser requests to finance vendors. It compares ten selected issuers, with annual and quarterly statements, growth, margins, cash flow, SEC links, CSV exports and historical Treasury curves. It includes no official index membership, live equity prices, valuations, ratings, draft research or trading service.
+The static dashboard in `docs/` reads one dated snapshot. It has no API keys, analytics trackers or browser requests to finance vendors. It compares 56 selected issuers across 22 industry labels, with industry and ticker filters, annual and quarterly statements, growth, margins, cash flow, SEC links, CSV exports and historical Treasury curves. It includes no official index membership, live equity prices, valuations, ratings, draft research or trading service.
 
 ## Local preview and tests
 
@@ -32,3 +32,9 @@ uv run aegis public-snapshot --dry-run
 The export matches original 10-Q and 10-K accessions to report ends, acceptance timestamps when available and US GAAP tags. Older accessions outside recent submissions use the most recent fiscal end in that filing and the filing date only. Instant balances use the period end. Duration filters distinguish discrete quarters and cumulative periods. Within-year differences apply to additive flows only. Q4 subtracts Q3 YTD from FY. Amended periods are flagged when amendment metadata is present. Annual versus quarter residuals above USD 1 million are marked and growth comparisons suppressed. The accounting test compares assets with liabilities plus equity including noncontrolling interests, or reported liabilities-and-equity totals where standalone liabilities are absent.
 
 Revenue tags vary by issuer and date, as recorded in tags and salesAlt. JPM uses net revenue after interest expense and omits generic FCF. Free cash flow equals operating cash flow less positive asset purchases. The annual and quarterly CSVs use USD, ratios, per-share dollars and percentages, with missing values blank. This is a factual research aid only.
+
+### Expanded issuer coverage
+
+The December 13, 2026 snapshot covers six fiscal years and 20 quarters per issuer. Industry labels are editorial groupings. The comparison table supports combined industry and company search. Source dates and the verified SEC accession for each period are included. DUK, NEE, PLD and SO were excluded from this expansion because Company Facts stopped at March while newer September filings were available. XOM remains outside the list pending successor mapping.
+
+Costco and PepsiCo use 12-week interim periods with a 16- or 17-week fourth quarter. For issuers with temporary equity, balance checks include reported redeemable interests and the parent portion separately, or the aggregate temporary equity amount, without double counting. CAT and F use reported income available to common shareholders. TGT uses that measure for older periods only. The export marks those periods with commonIncome and omits income growth across the change. Some companies report purchases of productive assets instead of the narrower PP&E measure. See the dashboard Sources tab for this list. Missing capex is never treated as zero.

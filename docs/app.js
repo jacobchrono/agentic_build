@@ -52,6 +52,9 @@ const labels = {
   liabilities: "Total liabilities",
   equity: "Stockholders’ equity",
   totalEquity: "Equity incl. noncontrolling interests",
+  redeemable: "Redeemable noncontrolling interests",
+  temporaryParent: "Temporary equity, parent",
+  temporaryTotal: "Total temporary equity",
   ocf: "Operating cash flow",
   capex: "Capital spending",
   fcf: "Free cash flow",
@@ -73,6 +76,7 @@ const state = {
   order: "sales",
   direction: -1,
   query: "",
+  industry: "",
   lookback: 21,
 };
 let data,
@@ -192,10 +196,11 @@ function draw({ points, keys, type, formatter, short }, idx) {
 }
 function header() {
   const r = series.at(-1);
-  const options = data.issuers
+  const options = [...data.issuers]
+    .sort((a, b) => a.symbol.localeCompare(b.symbol))
     .map(
       (c) =>
-        `<option value="${c.symbol}" ${c === company ? "selected" : ""}>${c.symbol}</option>`,
+        `<option title="${c.name}" value="${c.symbol}" ${c === company ? "selected" : ""}>${c.symbol}</option>`,
     )
     .join("");
   return `<section class="row title"><div><div class="label"><select class="company" id="company" aria-label="Select ticker">${options}</select><h1>${company.name}</h1></div>
@@ -221,16 +226,36 @@ function kpis() {
     "sales",
     "profit",
     "profitMargin",
-    company.symbol === "JPM" ? "interest" : "fcf",
+    company.symbol === "JPM"
+      ? "interest"
+      : Number.isFinite(r.fcf)
+        ? "fcf"
+        : "ocf",
   ];
   return (
     '<div class="kpis">' +
     fields
       .map((k) => {
         let change = r[k + "Growth"];
-        if (k === "profitMargin" && prior && !r.breaks && !prior.breaks)
+        if (
+          k === "profitMargin" &&
+          prior &&
+          !r.breaks &&
+          !prior.breaks &&
+          !r.amended &&
+          !prior.amended &&
+          r.commonIncome === prior.commonIncome
+        )
           change = r[k] - prior[k];
-        if (k === "interest" && prior?.interest > 0 && Number.isFinite(r[k]))
+        if (
+          ["interest", "ocf"].includes(k) &&
+          prior?.[k] > 0 &&
+          Number.isFinite(r[k]) &&
+          !r.breaks &&
+          !prior.breaks &&
+          !r.amended &&
+          !prior.amended
+        )
           change = (r[k] / prior[k] - 1) * 100;
         return `<section class="panel kpi"><div class="line">${labels[k]}</div>
   <strong>${format(k, r[k])}</strong><div class="row"><div>${delta(change, k === "profitMargin" ? " pp" : "%")} <small>YoY</small></div>${spark(series.slice(-8).map((t) => t[k]))}</div></section>`;
@@ -259,13 +284,11 @@ function performance() {
         ];
   if (!choices.some((c) => c[0] === state.chart)) state.chart = "earnings";
   const [title, a, b] = charts[state.chart];
-  const points = series
-    .slice(-8)
-    .map((r) => ({
-      label: day(r.end).slice(0, 3) + " ’" + r.end.slice(2, 4),
-      title: period(r),
-      values: [r[a], r[b]],
-    }));
+  const points = series.slice(-8).map((r) => ({
+    label: day(r.end).slice(0, 3) + " ’" + r.end.slice(2, 4),
+    title: period(r),
+    values: [r[a], r[b]],
+  }));
   const selected = [0, 1].filter((j) =>
     points.some((p) => Number.isFinite(p.values[j])),
   );
@@ -312,6 +335,7 @@ function compare() {
     fcf: "Free cash flow",
   };
   const entries = data.issuers
+    .filter((c) => !state.industry || c.sector === state.industry)
     .map((c) => ({ ...c, ...c[state.period].at(-1) }))
     .filter((c) =>
       (c.name + " " + c.symbol)
@@ -321,12 +345,15 @@ function compare() {
   const k = state.order;
   entries.sort((a, b) =>
     a[k] == null
-      ? 1
+      ? b[k] == null
+        ? 0
+        : 1
       : b[k] == null
         ? -1
         : state.direction *
           (typeof a[k] === "string" ? a[k].localeCompare(b[k]) : a[k] - b[k]),
   );
+  $("#results").scrollTop = 0;
   $("#results").innerHTML =
     `<table aria-label="Company comparison"><thead><tr>${Object.entries(cols)
       .map(
@@ -344,15 +371,20 @@ function compare() {
    .join("")}</tbody></table>` +
     (entries.length
       ? ""
-      : '<p class="empty">No matching companies. Try another name or ticker.</p>');
+      : '<p class="empty">No matches. Clear the filters or try another name or ticker.</p>');
   $("#total").textContent = entries.length + " of " + data.issuers.length;
 }
 function overview() {
+  const sectors = [...new Set(data.issuers.map((c) => c.sector))].sort();
+  const options = sectors
+    .map((sector) => `<option>${sector}</option>`)
+    .join("");
+
   return (
     header() +
     kpis() +
     `<div class="grid">${performance()}${curve(true)}</div>
- <section class="panel tablePanel"><div class="row"><div class="label"><h2>Company comparison</h2><span class="pill" id="total"></span></div><input id="filter" type="search" placeholder="Search name or ticker" aria-label="Search companies"></div>
+ <section class="panel tablePanel"><div class="row"><div class="label"><h2>Company comparison</h2><span class="pill" id="total"></span></div><div class="tools"><select id="industry" aria-label="Filter by industry"><option value="">All industries</option>${options}</select><input id="filter" type="search" placeholder="Search name or ticker" aria-label="Search companies"><button id="clearFilters">Clear</button></div></div>
  <div class="scroll" id="results"></div><p class="note">Latest available ${state.period === "annual" ? "fiscal year" : "quarter"} per issuer. Select a ticker to inspect its filings. Revenue definitions vary by sector. JPM uses revenue net of interest expense. — indicates unavailable or inapplicable data.</p></section>`
   );
 }
@@ -384,6 +416,9 @@ function financials() {
       "liabilities",
       "equity",
       "totalEquity",
+      "redeemable",
+      "temporaryParent",
+      "temporaryTotal",
     ],
     "Cash flow": [
       "ocf",
@@ -486,8 +521,14 @@ function sources() {
    .join(" · ")}.</p></section>
  <section class="panel prose"><h2>Calculation notes</h2><p>Revenue uses sales from contracts with customers, total revenue for selected issuers, or JPMorgan’s revenue net of interest expense. Tags vary by period. The download includes the tag map, period, accession and raw-source hashes.</p>
  <p>Growth compares the same fiscal period one year earlier, with a positive prior denominator. Margin divides profit or cash flow by revenue. Margin change is in percentage points. The current ratio divides current assets by current liabilities.</p>
- <p>Free cash flow is operating cash flow less asset purchases. Amazon and NVIDIA use productive assets rather than the narrower PP&amp;E tag. Chevron also uses productive assets. Bank FCF is suppressed. Historical classification changes can affect comparability.</p></section></div>
- <section class="panel prose"><h2>Coverage exceptions</h2><p>XOM was excluded after a CIK change. Historical Exxon Mobil and ExxonMobil Holdings filings have not been combined.</p>${exceptions.join("")}</section>
+ <p>Free cash flow is operating cash flow less asset purchases. ${data.issuers
+   .filter((c) => c.tags.capex === "PaymentsToAcquireProductiveAssets")
+   .map((c) => c.symbol)
+   .sort()
+   .join(
+     ", ",
+   )} use productive assets rather than the narrower PP&amp;E tag. Bank FCF is suppressed. Missing cash flow or capital spending leaves free cash flow unavailable. CAT and F use income available to common shareholders, as does TGT for earlier filings marked commonIncome. COST and PEP have longer fourth quarters after three 12-week periods. Industry labels are for navigation only.</p></section></div>
+ <section class="panel prose"><h2>Coverage exceptions</h2><p>XOM was excluded after a CIK change. Historical Exxon Mobil and ExxonMobil Holdings filings have not been combined. DUK, NEE, SO and PLD were held out because the retrieved company facts lagged their September 2026 filings.</p>${exceptions.join("")}</section>
  <section class="panel tablePanel"><div class="row"><h2>Filing coverage</h2><span class="muted">Original 10-K and 10-Q filings</span></div><div class="scroll"><table><thead><tr><th>Company</th><th>CIK</th><th>Years</th><th>Quarters</th><th>Latest period</th><th>SEC source</th></tr></thead><tbody>${data.issuers.map((c) => `<tr><td><button class="ticker" data-symbol="${c.symbol}"><b>${c.symbol}</b><span>${c.name}</span></button></td><td>${c.cik}</td><td>${c.annual.length}</td><td>${c.quarterly.length}</td><td>${day(c.quarterly.at(-1).end)} ${c.lag ? "Delayed" : ""}</td><td><a href="${data.sources[c.symbol + "-facts"].url}">Company Facts →</a></td></tr>`).join("")}</tbody></table></div></section>`;
 }
 function download() {
@@ -553,6 +594,16 @@ function render() {
       '<p class="warn">Historical snapshot · More than seven days old. Check the source dates.</p>',
     );
   if (view === "overview") {
+    $("#industry").value = state.industry;
+    $("#industry").onchange = (e) => {
+      state.industry = e.target.value;
+      compare();
+    };
+    $("#clearFilters").onclick = () => {
+      state.industry = state.query = "";
+      $("#industry").value = $("#filter").value = "";
+      compare();
+    };
     $("#filter").value = state.query;
     $("#filter").oninput = (e) => {
       state.query = e.target.value;

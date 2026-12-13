@@ -40,6 +40,40 @@ STOCKS = {
     "debt": "LongTermDebtNoncurrent",
     "inventory": "InventoryNet",
 }
+# Issuer-specific consolidated sales and capital investment definitions.
+TOTAL_REVENUE = {
+    "NVDA",
+    "KO",
+    "GOOGL",
+    "WMT",
+    "TSLA",
+    "NFLX",
+    "PEP",
+    "ADBE",
+    "QCOM",
+    "IBM",
+    "PG",
+    "MCD",
+    "SBUX",
+    "DIS",
+    "T",
+    "VZ",
+    "PFE",
+    "MRK",
+    "LLY",
+    "ABBV",
+    "CAT",
+    "DE",
+    "GM",
+    "LMT",
+    "BA",
+    "APD",
+    "EOG",
+}
+REVENUE_TRANSITIONS = {"GOOGL", "NVDA", "CMCSA", "PFE", "AMGN", "UNP", "RTX"}
+PRODUCTIVE_ASSETS = {"AMZN", "NVDA", "CVX", "PEP", "HD", "QCOM", "T", "LMT", "SHW", "F"}
+SHORT_QUARTERS = {"COST", "PEP"}
+
 TENORS = [
     "1MONTH",
     "3MONTH",
@@ -108,14 +142,31 @@ def extract(symbol, payload, filings, cutoff):
     if int(payload["cik"]) != int(ISSUERS[symbol][0]):
         raise ValueError("Company Facts CIK mismatch")
     tags = FLOWS | STOCKS
-    if symbol in ("NVDA", "AMZN", "CVX"):
+    if symbol in PRODUCTIVE_ASSETS:
         tags["capex"] = "PaymentsToAcquireProductiveAssets"
     if symbol == "JPM":
         tags["sales"] = "RevenuesNetOfInterestExpense"
-    if symbol in ("NVDA", "KO", "GOOGL"):
+    if symbol in TOTAL_REVENUE:
         tags["sales"] = "Revenues"
-    if symbol in ("GOOGL", "NVDA"):
-        tags["salesAlt"] = SALES
+    if symbol in REVENUE_TRANSITIONS:
+        tags["salesAlt"] = SALES if tags["sales"] == "Revenues" else "Revenues"
+    if symbol in {"TSLA", "F", "DE", "GM", "LIN"}:
+        tags["redeemable"] = "RedeemableNoncontrollingInterestEquityCarryingAmount"
+        tags["temporaryParent"] = "TemporaryEquityCarryingAmountAttributableToParent"
+    if symbol == "RTX":
+        tags["temporaryTotal"] = (
+            "TemporaryEquityCarryingAmountIncludingPortionAttributableToNoncontrollingInterests"
+        )
+    if symbol in {"CAT", "F"}:
+        tags["profit"] = "NetIncomeLossAvailableToCommonStockholdersBasic"
+    if symbol == "TGT":
+        tags["profitAlt"] = "NetIncomeLossAvailableToCommonStockholdersBasic"
+    stocks = tags.keys() - FLOWS.keys() - {"salesAlt", "profitAlt"}
+    durations = (
+        {"FY": 365, "Q2": 168, "Q3": 252}
+        if symbol in SHORT_QUARTERS
+        else {"FY": 365, "Q2": 182, "Q3": 273}
+    )
     rows = []
     for key, tag in tags.items():
         unit = "USD/shares" if key == "eps" else "USD"
@@ -140,6 +191,9 @@ def extract(symbol, payload, filings, cutoff):
                 or not 0 <= (filed - end).days <= 125
             ):
                 continue
+            # Ignore misdated archive comparatives whose accession year is later.
+            if int(acc[11:13]) > filed.year % 100:
+                continue
             filing = filings.get(acc)
             if filing and (
                 filing["end"] != str(end)
@@ -147,19 +201,21 @@ def extract(symbol, payload, filings, cutoff):
                 or filing["filed"] != str(filed)
             ):
                 continue
+            # AT&T has duplicate original filings in Q1 2019, outside the published window.
+            if symbol == "T" and end < date(2020, 1, 1):
+                continue
             if not filing and filed >= min(iso(f["filed"]) for f in filings.values()):
                 continue
             if (item["form"] == "10-K") != (item["fp"] == "FY"):
                 continue
             days = (end - iso(item["start"])).days + 1 if "start" in item else 0
-            if key in STOCKS and "start" not in item:
+            if key in stocks and "start" not in item:
                 kind = "point"
-            elif key not in STOCKS and 80 <= days <= 100 and item["fp"] != "FY":
+            elif key not in stocks and 80 <= days <= 100 and item["fp"] != "FY":
                 kind = "quarter"
             elif (
-                key not in STOCKS
-                and {"FY": 365, "Q2": 182, "Q3": 273}.get(item["fp"], 0)
-                in range(days - 12, days + 13)
+                key not in stocks
+                and durations.get(item["fp"], 0) in range(days - 12, days + 13)
                 and days > 100
             ):
                 kind = "ytd"
@@ -241,6 +297,11 @@ def periods(frame, symbol, filings):
         point = values("point")
         fp = first.fp
         flow = values("ytd" if fp != "Q1" else "quarter")
+        common = symbol in {"CAT", "F"} or (
+            "profit" not in flow and "profitAlt" in flow
+        )
+        if "profitAlt" in flow:
+            flow.setdefault("profit", flow.pop("profitAlt"))
         alternate = "sales" not in flow and "salesAlt" in flow
         if "salesAlt" in flow:
             flow.setdefault("sales", flow.pop("salesAlt"))
@@ -255,7 +316,15 @@ def periods(frame, symbol, filings):
             raise ValueError("Missing balance sheet check")
         if (
             "liabilities" in point
-            and abs(point["assets"] - point["liabilities"] - total) > 1_000_000
+            and abs(
+                point["assets"]
+                - point["liabilities"]
+                - total
+                - point.get("redeemable", 0)
+                - point.get("temporaryParent", 0)
+                - point.get("temporaryTotal", 0)
+            )
+            > 1_000_000
         ):
             raise ValueError(f"{symbol} balance mismatch {period}")
         start = batch.loc[
@@ -263,6 +332,7 @@ def periods(frame, symbol, filings):
         ].iloc[0]
         info = {
             "salesAlt": alternate,
+            **({"commonIncome": True} if common else {}),
             "end": period,
             "id": first.acc,
             "filed": first.filed,
@@ -274,17 +344,22 @@ def periods(frame, symbol, filings):
         if fp == "FY":
             annual.append({**info, "label": "FY", "start": start, **flow})
         quarter = values("quarter")
+        if "profitAlt" in quarter:
+            quarter.setdefault("profit", quarter.pop("profitAlt"))
         if "salesAlt" in quarter:
             quarter.setdefault("sales", quarter.pop("salesAlt"))
         derived = []
         prior_id = None
+        # 12-week Q1–Q3 yield a 16- or 17-week residual in 52/53-week years.
+        long_q4 = symbol in SHORT_QUARTERS and fp == "FY"
+        min_days, max_days = (112, 119) if long_q4 else (80, 100)
         if (
             previous
             and previous["start"] == start
             and previous["fp"] == {"FY": "Q3", "Q3": "Q2", "Q2": "Q1"}.get(fp)
             and not previous["amended"]
             and not info["amended"]
-            and 80 <= (iso(period) - iso(previous["end"])).days <= 100
+            and min_days <= (iso(period) - iso(previous["end"])).days <= max_days
         ):
             for metric, value in flow.items():
                 if (
@@ -331,6 +406,10 @@ def periods(frame, symbol, filings):
             )
             if prior and not any(r.get("breaks") or r["amended"] for r in (prior, row)):
                 for key in ("sales", "profit", "fcf"):
+                    if key == "profit" and row.get("commonIncome") != prior.get(
+                        "commonIncome"
+                    ):
+                        continue
                     if key in row and prior.get(key, 0) > 0:
                         row[key + "Growth"] = round(
                             100 * (row[key] / prior[key] - 1), 5
