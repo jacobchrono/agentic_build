@@ -1,0 +1,28 @@
+- [ ] M0 Foundation: inspect environment, project setup, repository guidance, architecture/ADR, source registry, config, CLI, fixtures, contracts, tests and CI.
+- [ ] M1 Data vertical slice: fixture universe, EDGAR/price/macro adapters, bronze/silver/gold, identity and historical membership, data quality and coverage, point-in-time query. Then permissioned diverse five-issuer pilot.
+- [ ] M2 Deterministic analytics: statements, factors, DCF/comps, macro, scenarios, risk, reproducible math with golden tests. Build simple paper strategy and historical safety gates.
+- [ ] M3 Agent orchestration: bounded agent roles, evidence ledger, structured outputs, mock/optional LLM, CIO/red team/review, idempotent task runner and cost control.
+- [ ] M4 Reporting: executive Excel workbook with native charts, screener/company views, company report and quarterly draft, chart/metric tie-out and publication gate. Ensure offline end-to-end is useful.
+- [ ] M5 Full universe: authorized membership import, incremental backfill and scale profiling, report actual coverage; parallel work only within limits. Expand sector lenses and all three strategies. Add full-universe report batch generation and incremental updates.
+- [ ] M6 Backtesting & validation: point-in-time historical data if authorized, walk-forward research, costs, benchmarking, holdout validation, risk scenarios, forecast scorecard. If historical membership missing, block proper universe-level historical performance claims.
+- [ ] M7 Operations: scheduling, durable retries/resume, alerts, backups, recovery, budget dashboards, human approval, documentation and security review. No enablement of paid jobs or external services without approval.
+- [ ] M8 Optional extensions after acceptance: Streamlit read-only research portal, PostgreSQL/server deployment, licensed data provider integration, retrieval index, more sophisticated factor models. Keep optional features from blocking core delivery.
+Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot requires approved inputs.
+
+## Verified checkpoints within the open milestones above
+
+- [x] M0 local setup, CLI, contracts subset, locked dependencies and offline CI definition
+- [x] M1 fixture warehouse, point-in-time version tests, separate local source parsers
+- [x] M2 simplified DCF, factor ranks, risk and isolated next-session fills
+- [x] M3 deterministic review sequence with evidence references and risk veto
+- [x] M4 two workbooks, six Word drafts, artifact hash checks and negative release test
+
+## Outstanding acceptance gates
+
+- [ ] M0 complete strict envelopes, operational diagnostics and configuration validation
+- [ ] M1 verify rights, add transport, migrations, immutable listing histories, full QC and five real issuer pilot
+- [ ] M2 validate accounting mappings, sector models, comps, benchmark statistics and scenario sensitivity
+- [ ] M3 complete permissioned roles, independent math audit, granular evidence and durable retry handling
+- [ ] M4 audience exports, full dashboard scope, desktop QA and authenticated hash approval
+- [ ] M5–M8 follow section 19 after prerequisites
+- [x] M4 supplement — Apache OpenOffice Calc and Writer exports and Q1 model review. Visual desktop QA remains open.

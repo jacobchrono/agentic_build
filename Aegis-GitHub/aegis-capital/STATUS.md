@@ -1,0 +1,10 @@
+Empty workspace initialized. No authorized datasets supplied.
+M0 initial CLI doctor and strict validation passed (1 test). CI defined, remote execution unverified.
+M1 offline warehouse and provider parsing passed (4 tests). No SEC user agent, approved market feed or membership history. Pilot deferred.
+M2 seven tests passed including TTM, DCF, risk and infeasibility. Simplified cash flow proxy only.
+M3 eight tests passed. Deterministic review chain, zero model spend, no approval capability.
+M4 offline slice verified. uv sync --locked, uv run --offline pytest -q (13 passed), uv run ruff check ., uv run aegis init-db and two uv run aegis demo --offline executions passed. DuckDB session timezone explicitly set to UTC after integration regression. Quarterly Word preview inspected. Excel desktop and remote CI unverified.
+Current run outputs/draft/2025/Q1/0b45774c86f7d787, snapshot ef216f5c1eea2f5caadb4688a42a14e0aa2ce56fa29a1bfd6b5ad70c6b473f69. Five synthetic issuers, 40 fiscal rows, 1630 prices, one macro observation. No provider or model fees. Draft only. Portfolio veto. No external access or approval workflow.
+Next command in cloud shell: UV_CACHE_DIR=/tmp/aci-cache uv run --offline pytest -q
+Next development work is provider rights validation, robust identity intervals and verified submissions-to-companyfacts joins before pilot. No entitlement inferred.
+OpenOffice 4.1.17 local headless conversion. Three ODS and six ODT drafts reopened. Sample data ranges checked across conversion. 30 independent numeric checks passed, .venv/bin/pytest -q passed 13, .venv/bin/ruff check . passed. Binance BTCUSDT spot metadata only, no ingestion. Next command .venv/bin/pytest -q.

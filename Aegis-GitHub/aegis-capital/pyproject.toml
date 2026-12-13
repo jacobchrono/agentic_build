@@ -1,0 +1,12 @@
+[project]
+name="aegis-capital"
+version="0.1.0"
+requires-python=">=3.12,<3.13"
+dependencies=["pandas","numpy","pyarrow","duckdb","pydantic>=2","xlsxwriter","openpyxl","python-docx","filelock"]
+[project.scripts]
+aegis="aegis.cli:main"
+[build-system]
+requires=["setuptools>=70"]
+build-backend="setuptools.build_meta"
+[dependency-groups]
+dev=["pytest","ruff"]

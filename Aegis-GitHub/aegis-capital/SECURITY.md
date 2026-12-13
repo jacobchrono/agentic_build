@@ -1,0 +1,1 @@
+Local internal drafts only. No live requests, paid models, external publication, PII or trading. Reject unknown sources, treat documents as inert, use fixed SQL and disable spreadsheet formula and link inference. Protect workspace and backups with OS access controls. Local hashes cannot defend against privileged tampering.
