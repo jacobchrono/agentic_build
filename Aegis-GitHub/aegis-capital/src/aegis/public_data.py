@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 import duckdb
 import pandas as pd
 
+from .company import profile, trailing
 from .public_sources import ISSUERS, endpoints
 
 SALES = "RevenueFromContractWithCustomerExcludingAssessedTax"
@@ -460,7 +461,8 @@ def build(manifest: Path) -> dict:
             or match[0][3] not in ("NYSE", "Nasdaq")
         ):
             raise ValueError("SEC listed issuer changed: " + symbol)
-        filings = submissions(symbol, json.loads(read(symbol + "-sub")), cutoff)
+        payload = json.loads(read(symbol + "-sub"))
+        filings = submissions(symbol, payload, cutoff)
         frame, tags = extract(
             symbol, json.loads(read(symbol + "-facts")), filings, cutoff
         )
@@ -481,6 +483,8 @@ def build(manifest: Path) -> dict:
                 "annual": annual,
                 "quarterly": quarters,
                 "lag": lag,
+                "profile": profile(symbol, payload, cutoff, ACCESSION),
+                "ttm": trailing(quarters, lag),
                 "filings": sorted(
                     filings.values(), key=lambda f: f["accepted"], reverse=True
                 )[:12],

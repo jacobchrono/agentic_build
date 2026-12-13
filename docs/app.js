@@ -194,6 +194,79 @@ function draw({ points, keys, type, formatter, short }, idx) {
     el.onblur = el.onpointerleave = () => (tip.className = "tip");
   });
 }
+function marketPanel() {
+  const { symbol, exchange, profile } = company;
+  const market = exchange.toUpperCase();
+  return `<div class="row issuer-info"><p class="muted">SEC business address · ${profile.location} &nbsp; / &nbsp; SIC ${profile.sic} · ${profile.industry}</p>
+ <div class="tools"><a id="website" target="_blank" rel="noopener noreferrer" href="${profile.website}">Company website →</a>
+ <a id="priceLink" target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/symbols/${market}-${symbol}/">${symbol} price →</a>
+ <button id="stock" aria-expanded="false" aria-controls="quotes">Show TradingView chart</button></div></div>
+ <section class="panel" id="quotes" hidden><div class="row"><h2>${symbol} · Stock price</h2><span class="muted">External chart · Quotes may be delayed</span></div></section>`;
+}
+function togglePrice() {
+  const panel = $("#quotes");
+  const button = $("#stock");
+  if (panel.hidden) {
+    const frame = document.createElement("iframe");
+    // The cross-origin chart needs its own storage. Pin the parent loader in quote.js.
+    frame.referrerPolicy = "no-referrer";
+    frame.title = company.symbol + " price and volume from TradingView";
+    frame.src =
+      "quote.html?symbol=" +
+      encodeURIComponent(company.exchange.toUpperCase() + ":" + company.symbol);
+    panel.append(frame);
+  } else panel.querySelector("iframe").remove();
+  panel.hidden = !panel.hidden;
+  button.textContent = panel.hidden
+    ? "Show TradingView chart"
+    : "Close TradingView chart";
+  button.setAttribute("aria-expanded", String(!panel.hidden));
+}
+function trailingPanel() {
+  const t = company.ttm;
+  const metrics = [
+    ["Revenue", money(t.sales)],
+    ["Revenue YoY", pct(t.salesGrowth)],
+    ["Net income", money(t.profit)],
+    ["Net margin", pct(t.profitMargin)],
+    [
+      "Margin YoY",
+      Number.isFinite(t.marginChange) ? signed(t.marginChange, 2) + " pp" : "—",
+    ],
+    ["Return on assets", pct(t.roa)],
+    ["Operating cash flow", money(t.ocf)],
+    ["Free cash flow", money(t.fcf)],
+  ];
+  return `<section class="panel trailing"><div class="row"><h2>Trailing 12 months</h2><span class="muted">Through ${day(company.quarterly.at(-1).end)}</span></div>
+ ${!Number.isFinite(t.sales) ? '<p class="warn">Withheld due to a gap, delay, amendment or reconciliation issue. <a href="#financials">Review individual filings →</a></p>' : `<dl>${metrics.map(([label, v]) => `<div><dt>${label}</dt><dd>${v}</dd></div>`).join("")}</dl>`}
+ </section>`;
+}
+const itemLabels = {
+  1.01: "Material agreement",
+  1.02: "Agreement termination",
+  1.05: "Cybersecurity incident",
+  2.01: "Acquisition or disposition",
+  2.02: "Operating results",
+  2.03: "Financial obligation",
+  2.05: "Exit or disposal costs",
+  2.06: "Impairment",
+  3.01: "Listing notice",
+  3.02: "Unregistered sale",
+  3.03: "Shareholder rights",
+  5.02: "Directors, officers or compensation",
+  5.03: "Charter, bylaws or fiscal year",
+  5.07: "Shareholder vote",
+  7.01: "Regulation FD",
+  8.01: "Other events",
+  9.01: "Statements or exhibits",
+};
+function disclosures() {
+  return `<section class="panel tablePanel"><div class="row"><h2>Recent 8-K disclosures</h2><a href="https://www.sec.gov/edgar/browse/?CIK=${company.cik}" target="_blank" rel="noopener">EDGAR history →</a></div>
+ <div class="scroll"><table class="reports"><thead><tr><th>Filed</th><th>SEC items</th><th>Original report</th></tr></thead><tbody>
+ ${company.profile.reports.map((f) => `<tr><td>${day(f.filed)}</td><td>${f.items.map((k) => k + " " + (itemLabels[k] || "")).join(" · ") || "See filing"}</td><td>${filing(company, f.id, f.form)}</td></tr>`).join("")}
+ </tbody></table></div><p class="note">Item descriptions summarize SEC categories. Open the filing to read the company’s disclosure.</p></section>`;
+}
+
 function header() {
   const r = series.at(-1);
   const options = [...data.issuers]
@@ -213,6 +286,7 @@ function header() {
    ],
    state.period,
  )}<button id="csv">↓ &nbsp;Export CSV</button></div></section>
+ ${marketPanel()}
  ${company.lag ? '<p class="warn">Delayed filing coverage. Check the dates before comparing companies.</p>' : ""}`;
 }
 function kpis() {
@@ -384,6 +458,7 @@ function overview() {
     header() +
     kpis() +
     `<div class="grid">${performance()}${curve(true)}</div>
+ ${trailingPanel()}
  <section class="panel tablePanel"><div class="row"><div class="label"><h2>Company comparison</h2><span class="pill" id="total"></span></div><div class="tools"><select id="industry" aria-label="Filter by industry"><option value="">All industries</option>${options}</select><input id="filter" type="search" placeholder="Search name or ticker" aria-label="Search companies"><button id="clearFilters">Clear</button></div></div>
  <div class="scroll" id="results"></div><p class="note">Latest available ${state.period === "annual" ? "fiscal year" : "quarter"} per issuer. Select a ticker to inspect its filings. Revenue definitions vary by sector. JPM uses revenue net of interest expense. — indicates unavailable or inapplicable data.</p></section>`
   );
@@ -452,6 +527,7 @@ function financials() {
  <div class="scroll"><table><thead><tr><th>Period ended</th>${rows.map((r) => `<th>${period(r)}${r.breaks || r.amended ? " †" : ""}</th>`).join("")}</tr></thead><tbody>${values}
  <tr><td>Filing</td>${rows.map((r) => `<td>${filing(company, r.id, r.form)}${r.priorId ? " / " + filing(company, r.priorId, "Prior") : ""}</td>`).join("")}</tr></tbody></table></div>
  <p class="note">* Calculated by subtracting prior year-to-date amounts within a fiscal year. Q4 EPS is not derived. EPS is as filed and may predate stock splits. — indicates no comparable value. Ratios use unrounded data.</p></section>
+ ${disclosures()}
  <section class="panel tablePanel"><div class="row"><h2>Recent SEC filings</h2><a href="${data.sources[company.symbol + "-sub"].url}">Submissions JSON →</a></div>
  <div class="scroll"><table><thead><tr><th>Form</th><th>Period end</th><th>Filed</th><th>Accepted (UTC)</th><th>Accession</th></tr></thead><tbody>${company.filings.map((f) => `<tr><td>${f.form}</td><td>${day(f.end)}</td><td>${day(f.filed)}</td><td>${f.accepted.slice(0, 19).replace("T", " ")}</td><td>${filing(company, f.id, f.id)}</td></tr>`).join("")}</tbody></table></div></section>`
   );
@@ -511,8 +587,8 @@ function sources() {
   );
   return `<div class="row title"><div><h1>Sources and methods</h1><p class="sub">Snapshot completed ${data.asOf.slice(0, 19).replace("T", " ")} UTC</p></div><a class="download" download href="snapshot.json">↓ &nbsp;Download JSON</a></div>
  <div class="notes"><section class="panel prose"><h2>Coverage</h2>
- <p>${data.issuers.length} selected U.S. issuers. No official index membership, stock prices, forecasts or recommendations. This is a manually refreshed snapshot. Companies have different fiscal calendars.</p>
- <p><a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC EDGAR</a> provides consolidated US GAAP facts. The <a href="${data.sources.listing.url}">listing file</a> verifies tickers and CIKs. Submissions provide acceptance times where available. Older records can have filing dates only. This history is unsuitable for point-in-time backtesting.</p>
+ <p>${data.issuers.length} selected U.S. issuers. No official index membership, forecasts or recommendations. Company sites are curated links. The optional stock chart connects your browser to TradingView only when opened. Prices may be delayed and are excluded from the snapshot and downloads. This is a manually refreshed snapshot. Companies have different fiscal calendars.</p>
+ <p><a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC EDGAR</a> provides consolidated US GAAP facts. The <a href="${data.sources.listing.url}">listing file</a> verifies tickers and CIKs. Submissions provide business addresses, SEC industry codes, the last eight current reports and acceptance times where available. Older records can have filing dates only. This history is unsuitable for point-in-time backtesting.</p>
  <p><a href="https://home.treasury.gov/treasury-daily-interest-rate-xml-feed">U.S. Treasury</a> provides ${data.rates.length} daily par yield curves. Download annual XML ${Object.keys(
    data.sources,
  )
@@ -521,6 +597,7 @@ function sources() {
    .join(" · ")}.</p></section>
  <section class="panel prose"><h2>Calculation notes</h2><p>Revenue uses sales from contracts with customers, total revenue for selected issuers, or JPMorgan’s revenue net of interest expense. Tags vary by period. The download includes the tag map, period, accession and raw-source hashes.</p>
  <p>Growth compares the same fiscal period one year earlier, with a positive prior denominator. Margin divides profit or cash flow by revenue. Margin change is in percentage points. The current ratio divides current assets by current liabilities.</p>
+ <p>Trailing totals sum the latest four consecutive fiscal quarters. Year-over-year changes compare these with the preceding four. Gaps, delays, amendments and reconciliation issues can suppress results. Return on assets divides trailing net income by the average of assets at the latest quarter end and a year earlier. A dash marks a missing or inapplicable measure.</p>
  <p>Free cash flow is operating cash flow less asset purchases. ${data.issuers
    .filter((c) => c.tags.capex === "PaymentsToAcquireProductiveAssets")
    .map((c) => c.symbol)
@@ -616,6 +693,7 @@ function render() {
       state.symbol = e.target.value;
       render();
     };
+  if ($("#stock")) $("#stock").onclick = togglePrice;
   if ($("#csv")) $("#csv").onclick = download;
   plots.forEach(draw);
 }

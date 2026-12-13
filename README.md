@@ -4,7 +4,13 @@ A public dashboard of financial statements and Treasury yields, with a separate 
 
 **[Open the dashboard](https://jacobchrono.github.io/agentic_build/)** · [Methods and sources](https://jacobchrono.github.io/agentic_build/#sources) · [Python project](Aegis-GitHub/aegis-capital/)
 
-The static dashboard in `docs/` reads one dated snapshot. It has no API keys, analytics trackers or browser requests to finance vendors. It compares 56 selected issuers across 22 industry labels, with industry and ticker filters, annual and quarterly statements, growth, margins, cash flow, SEC links, CSV exports and historical Treasury curves. It includes no official index membership, live equity prices, valuations, ratings, draft research or trading service.
+The static dashboard in `docs/` covers 56 selected issuers across 22 industries. It includes company websites, business locations, SEC industry codes, recent Form 8-K disclosures, quarterly and annual statements, trailing 12-month financials, CSV exports and Treasury curves. Select a ticker on Overview, then choose Financials to see the associated filings.
+
+Each company has a price link and an optional [TradingView chart](https://www.tradingview.com/widget-docs/widgets/charts/symbol-overview/). Opening the chart contacts TradingView and may use third-party storage. Prices may be delayed or unavailable. Chart data stays with the provider, outside the snapshot, downloads and models. If the widget is blocked, use the direct ticker price link. Pages has no account, API key, price database, ratings, forecast outputs or trading integration.
+
+## Private company reviews and ARIMA
+
+[Setup, input requirements and model limitations](Aegis-GitHub/aegis-capital/RESEARCH.md) · Run `uv run aegis-research --offline` for all company reviews from the Python directory. Use `uv run aegis-research --demo-ibm` to include the provider's online example. No plugin or account is needed for that example. Other tickers require an authorized API key or CSV. Generated HTML stays in gitignored outputs. Keep it out of Pages.
 
 ## Local preview and tests
 

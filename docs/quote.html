@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' https://s3.tradingview.com; style-src 'unsafe-inline'; frame-src https://www.tradingview-widget.com https://s.tradingview.com; base-uri 'none'"
+    />
+    <title>TradingView stock chart</title>
+    <style>
+      body,
+      html,
+      .tradingview-widget-container {
+        height: 100%;
+        margin: 0;
+        font:
+          14px system-ui,
+          sans-serif;
+      }
+      .tradingview-widget-container__widget {
+        height: calc(100% - 32px);
+      }
+    </style>
+    <script src="quote.js" defer></script>
+  </head>
+  <body>
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <div class="tradingview-widget-copyright">
+        <a
+          href="https://www.tradingview.com/"
+          rel="noopener nofollow"
+          target="_blank"
+          ><span class="blue-text">Track all markets</span></a
+        ><span class="trademark"> on TradingView</span>
+      </div>
+    </div>
+  </body>
+</html>

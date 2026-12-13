@@ -667,3 +667,65 @@ select.company {
     order: -1;
   }
 }
+.issuer-info {
+  margin: -5px 0 18px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.issuer-info .tools {
+  gap: 16px;
+}
+#stock {
+  color: #194fb2;
+  font-size: 12px;
+  padding: 7px 10px;
+}
+#quotes iframe {
+  display: block;
+  height: 400px;
+  width: 100%;
+  border: 0;
+  margin-top: 12px;
+}
+.trailing {
+  margin-bottom: 16px;
+}
+.trailing dl {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 12px;
+  margin: 18px 0 0;
+}
+.trailing dt {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.trailing dd {
+  margin: 4px 0 0;
+  font-weight: 650;
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+.reports td:nth-child(2),
+.reports th:nth-child(2) {
+  text-align: left;
+  white-space: normal;
+  min-width: 225px;
+}
+@media (max-width: 1270px) {
+  .trailing dl {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .trailing dl {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .issuer-info .tools {
+    gap: 10px;
+  }
+  .trailing .row {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+}

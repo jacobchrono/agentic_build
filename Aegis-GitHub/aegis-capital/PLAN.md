@@ -31,3 +31,8 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 - [ ] Follow up with issuer succession review, point-in-time restatement history, licensed quotes and benchmark rights. Keep external research drafts gated.
 - [x] Extend public dashboard to 56 selected companies with industry filtering and issuer-specific accounting checks
 - [ ] Recheck DUK, NEE, PLD and SO after fresher Company Facts arrive, including utility and REIT mappings
+
+- [x] Expand company profiles, current reports and reconciled trailing comparisons. Add opt-in price charts and direct links.
+- [x] Build private operating reviews, a daily API and CSV adapter, and the initial ARIMA walk-forward experiment.
+- [ ] Confirm display in a browser with working TradingView connectivity, monitor the loader pin and check Chevron and PepsiCo links manually.
+- [ ] Obtain permitted daily coverage beyond IBM, review corporate actions and evaluate longer untouched samples. Add valuation and downside scenarios before considering recommendations.
