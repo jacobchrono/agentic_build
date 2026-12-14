@@ -20,6 +20,8 @@ class Scripted:
             return Plan(specialist="News", question="Test plan")
         if schema == Revision:
             return Revision(delegate="Quant", question="Test revision")
+        if schema.__name__ == "AnalystNote":
+            return schema(conclusion="Mock", request_evidence="none")
         if schema == Finding:
             return Finding(conclusion="Test observation")
         if schema == Control:
@@ -79,3 +81,44 @@ def test_no_permissions_by_default(monkeypatch):
     with pytest.raises(PermissionError):
         asyncio.run(invoke(None, None, {}, "private", ("audit",)))
     assert digest({"a": 1, "b": 2}) == digest({"b": 2, "a": 1})
+
+
+def test_schedules_and_filing_idempotence(tmp_path):
+    from aegis.ops.schedule import changed, filings, periodic, tick
+    from aegis.public_sources import ISSUERS
+
+    cfg = Scripted.cfg
+    db = Store(tmp_path / "jobs.db")
+    now = datetime(2026, 10, 1, 22, tzinfo=UTC)
+    assert [k for k, _ in periodic(now)] == ["daily", "quarterly"]
+    assert [k for k, _ in periodic(datetime(2026, 10, 3, 12, tzinfo=UTC))] == ["weekly"]
+    assert tick(db, cfg, ["IBM"], now) == tick(db, cfg, ["IBM"], now)
+    p = packet("IBM")
+    payload = {
+        "cik": ISSUERS["IBM"][0],
+        "tickers": ["IBM"],
+        "filings": {
+            "recent": {
+                "form": ["8-K", "10-Q"],
+                "accessionNumber": ["0000000000-26-000001", "0000000000-26-000002"],
+                "acceptanceDateTime": ["2026-09-01T01:00Z", "2026-10-02T01:00Z"],
+            }
+        },
+    }
+    assert changed(db, cfg, p, filings("IBM", payload, now)) == []
+    items = filings("IBM", payload, datetime(2026, 10, 3, tzinfo=UTC))
+    assert len(changed(db, cfg, p, items)) == 1
+    assert changed(db, cfg, p, items) == []
+
+
+def test_numerical_claims_cannot_pass():
+    from aegis.ops.evidence import review_issues
+
+    p = packet("IBM")
+    a = {
+        "reviews": {"analysis": {"conclusion": "Income rose 66%."}},
+        "summary": "No decision",
+        "evidence": digest(p),
+        "metrics": {"valuation": valuation(p)},
+    }
+    assert "Unverified numerical claim in analysis" in review_issues(a, p)

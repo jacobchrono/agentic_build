@@ -98,6 +98,8 @@ def valuation(p):
 def vetoes(p, now=None):
     date = (now or datetime.now(UTC)).date()
     blocks = []
+    if p.get("trigger") and p["trigger"]["accepted"] > p["as_of"]:
+        blocks.append("New filing awaiting reconciliation")
 
     def stale(key, days):
         return not 0 <= (date - iso(key[:10])).days <= days
@@ -132,6 +134,18 @@ def evidence_tools(p):
     t = p["ttm"]
     v = valuation(p)
     return {
+        "quarter": {
+            k: q.get(k)
+            for k in (
+                "end",
+                "id",
+                "sales",
+                "profit",
+                "profitMargin",
+                "salesGrowth",
+                "profitGrowth",
+            )
+        },
         "quality": {
             "period": q["end"],
             "filed": q["filed"],
@@ -213,3 +227,27 @@ def price_evidence(symbol, series, source, sha, now):
             for x in model["trials"]
         ],
     }
+
+
+def review_issues(artifact, packet):
+    """No self-authored numbers in opinion fields. Surface raw replies only in trace."""
+    issues = list(artifact.get("vetoes", []))
+    if not artifact.get("reviews"):
+        return issues
+    issues.extend(vetoes(packet))
+    metrics = artifact["metrics"]
+    if metrics.get("valuation") != valuation(packet) or artifact.get(
+        "evidence"
+    ) != digest(packet):
+        issues.append("Metric or source discrepancy")
+    text_fields = ("conclusion", "thesis", "invalidation", "reason")
+    for stage, row in artifact["reviews"].items():
+        if any(re.search(r"[0-9%$]", row.get(key, "")) for key in text_fields):
+            issues.append(f"Unverified numerical claim in {stage}")
+        if "source" in row and digest(metrics.get(row["source"])) != row.get(
+            "evidence_hash"
+        ):
+            issues.append(f"Unverified evidence for {stage}")
+    if re.search(r"[0-9%$]", artifact["summary"]):
+        issues.append("Unverified numerical claim in summary")
+    return list(dict.fromkeys(issues))

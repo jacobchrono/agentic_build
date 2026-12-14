@@ -24,6 +24,7 @@ dependencies=[
 [project.scripts]
 aegis="aegis.cli:main"
 aegis-research="aegis.research:main"
+aegis-ops="aegis.ops.cli:main"
 [build-system]
 requires=["setuptools>=70"]
 build-backend="setuptools.build_meta"

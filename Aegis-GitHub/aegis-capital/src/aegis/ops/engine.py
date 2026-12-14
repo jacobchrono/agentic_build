@@ -5,7 +5,7 @@ import json
 from typing import Literal
 
 from ..contracts import Strict
-from .evidence import evidence_tools, vetoes
+from .evidence import evidence_tools, review_issues, vetoes
 from .model import invoke, selector
 from .store import BudgetExceeded, LeaseLost, digest
 
@@ -22,6 +22,10 @@ class Revision(Strict):
 
 class Finding(Strict):
     conclusion: str
+
+
+class AnalystNote(Finding):
+    request_evidence: Literal["none", "rates", "filings", "stress"]
 
 
 class Control(Strict):
@@ -107,7 +111,19 @@ async def perform(db, t, model):
     tools = evidence_tools(packet)
     agent, stage = t["agent"], t["stage"]
     request = json.loads(t["request"])
-    ctx = {"company": t["symbol"], "mandate": t["kind"]}
+    ctx = {
+        "company": t["symbol"],
+        "mandate": {
+            "daily": "Daily market and filing update",
+            "weekly": "Weekly investment committee review",
+            "quarterly": "Quarterly earnings review. Explain changes in sales and profit.",
+            "filing": "Assess the new filing and identify evidence to refresh.",
+        }[t["kind"]],
+    }
+    if t["kind"] == "quarterly":
+        ctx["quarter"] = tools["quarter"]
+    if t["kind"] == "filing":
+        ctx["new_filing"] = packet.get("trigger")
 
     async def ask(prompt, extra, schema):
         return await model.ask(db, t, prompt + SHORT, {**ctx, **extra}, schema)
@@ -115,8 +131,13 @@ async def perform(db, t, model):
     if stage == "plan":
         plan = await ask(
             CIO
-            + "Choose Macro, Quant or News. Ask about the durability of cash flow versus debt. Do not assume events.",
-            {"sector": packet["sector"], "period": packet["quarters"][-1]["end"]},
+            + "Choose the most relevant specialist. Ask a qualitative question about whether free cash flow supports valuation. Do not ask for numbers. Do not assume outside events.",
+            {
+                "sector": packet["sector"],
+                "fundamentals": tools["fundamentals"],
+                "period": packet["quarters"][-1]["end"],
+                "trigger": packet.get("trigger"),
+            },
             Plan,
         )
         db.finish(t, plan.model_dump(), [step("data", "Data", question=plan.question)])
@@ -174,7 +195,9 @@ async def perform(db, t, model):
         return
 
     purpose, permissions = ROLES[agent]
-    if len(permissions) > 1:
+    if stage == "supplement":
+        tool = request["requested_tool"]
+    elif len(permissions) > 1:
         choice = await ask(
             purpose + " Select the financial tool most relevant to this task.",
             request,
@@ -187,7 +210,22 @@ async def perform(db, t, model):
     review = stage in {"risk", "audit", "compliance"}
     schema = Control if review else Finding
     inputs = {"assignment": request, tool: data}
-    if review:
+    if stage == "analysis":
+        schema = AnalystNote
+        purpose += " You may request one more evidence item for a specialist, or none."
+    if stage == "supplement":
+        inputs = {"analyst_request": request["question"], tool: data}
+    if stage == "revision":
+        inputs["original_data"] = tools[past["analysis"]["source"]]
+        inputs["challenge_data"] = tools[past["challenge"]["source"]]
+        purpose += " Reassess the argument, correcting unsupported assumptions."
+    if stage == "challenge":
+        inputs["analyst_data"] = tools[past["analysis"]["source"]]
+    if stage in {"audit", "compliance"}:
+        # Do not prime independent reviewers with other reviewers' conclusions.
+        inputs = {tool: data, "source_checks": tools["quality"]}
+        purpose += " Evaluate only your own mandate and explicitly state its limit."
+    if stage == "risk":
         inputs["revision"] = past["revision"]
         inputs["hard_blocks"] = blocks
     answer = await ask(
@@ -198,8 +236,23 @@ async def perform(db, t, model):
         db.emit(t, "veto", {"role": agent, "reason": answer.reason})
     if stage == "data":
         child = step("analysis", "Fundamentals", question=past["plan"]["question"])
-    elif stage == "analysis":
-        child = step("specialist", past["plan"]["specialist"], **past["plan"])
+    elif stage == "analysis" and answer.request_evidence != "none":
+        target = {"rates": "Macro", "filings": "News", "stress": "Quant"}[
+            answer.request_evidence
+        ]
+        child = step(
+            "supplement",
+            target,
+            requested_tool=answer.request_evidence,
+            question=past["plan"]["question"],
+        )
+    elif stage in ("analysis", "supplement"):
+        child = step(
+            "specialist",
+            past["plan"]["specialist"],
+            **past["plan"],
+            supplemental=past.get("supplement", result).get("conclusion"),
+        )
     elif stage == "specialist":
         child = step(
             "challenge", "Challenge", analyst=past["analysis"], specialist=result
@@ -226,7 +279,9 @@ async def perform(db, t, model):
         if blocks != past["decision"]["vetoes"]:
             raise ValueError("Review gates changed")
         artifact = {
-            "version": "committee-1",
+            "version": "committee-2",
+            "price": packet["price"],
+            "shares": packet["shares"],
             "symbol": t["symbol"],
             "kind": t["kind"],
             "as_of": packet["as_of"],
@@ -236,11 +291,20 @@ async def perform(db, t, model):
             "sources": packet["sources"],
             "vetoes": blocks,
             "decision": past["decision"],
+            "quarter": packet["quarters"][-1],
             "summary": answer.conclusion,
             "reviews": past,
             "metrics": tools,
             "warning": "Unverified model opinions. Human review required. No trade or public release.",
         }
+        issues = review_issues(artifact, packet)
+        if issues:
+            db.emit(t, "veto", {"role": "Evidence validation", "reasons": issues})
+            artifact["vetoes"] = issues
+            artifact["decision"] = {
+                **artifact["decision"],
+                "stance": "insufficient evidence",
+            }
         db.finish(t, result, artifact=artifact)
         return
     else:

@@ -337,6 +337,8 @@ class Store:
             return data
 
     def approve(self, run, sha, human):
+        from .evidence import review_issues
+
         with self.transaction() as db:
             row = db.execute("SELECT * FROM runs WHERE id=?", (run,)).fetchone()
             if (
@@ -350,7 +352,7 @@ class Store:
             if (
                 sha != digest(a)
                 or sha != row["artifact_hash"]
-                or a["vetoes"]
+                or review_issues(a, json.loads(row["evidence"]))
                 or digest(json.loads(row["evidence"])) != row["input_hash"]
             ):
                 raise PermissionError("Evidence mismatch or veto")
