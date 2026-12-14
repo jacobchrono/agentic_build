@@ -149,7 +149,13 @@ def test_review_requires_accounted_trace_and_exact_hash(tmp_path, monkeypatch):
 
     db = Store(tmp_path / "synthetic.db")
     p = packet("IBM")
-    p["price"] = {"date": "2026-12-11", "close": 100, "drawdown_pct": -5}
+    p["price"] = {
+        "date": "2026-12-11",
+        "close": 100,
+        "drawdown_pct": -5,
+        "source": "Synthetic",
+        "sha256": "0" * 64,
+    }
     monkeypatch.setattr(
         evidence,
         "datetime",
@@ -181,6 +187,10 @@ def test_review_requires_accounted_trace_and_exact_hash(tmp_path, monkeypatch):
     asyncio.run(worker(db, SDK(cfg), once=True))
     trace = db.detail(key)
     assert trace["state"] == "draft"
+    from aegis.ops.report import printable
+
+    report = printable(trace)
+    assert "Awaiting review" in report and trace["artifact_hash"] in report
     proof = verify(trace)
     assert proof["tasks"] == 14 and not proof["review_issues"]
     with pytest.raises(PermissionError):

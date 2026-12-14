@@ -31,6 +31,7 @@ def test_private_console(tmp_path, monkeypatch):
     trace = client.get(path + "/trace")
     assert trace.json() == data
     assert "attachment" in trace.headers["content-disposition"]
+    assert client.get(path + "/report").status_code == 404
     assert client.get("/reader").status_code == 404
     assert client.get("/api/runs/fake").status_code == 404
     assert client.post(path + "/approve").status_code == 404

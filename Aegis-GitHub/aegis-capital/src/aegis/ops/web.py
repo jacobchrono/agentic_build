@@ -95,11 +95,32 @@ def application(db):
             if data["artifact"]
             else []
         )
+        if data["artifact"] and any(not u["settled"] for u in data["usage"]):
+            data["review_issues"].append("Unsettled model usage")
         return data
 
     @app.get("/api/runs/{run}")
     def detail(run: str):
         return checked(run)
+
+    @app.get("/api/runs/{run}/report")
+    def report(run: str):
+        from .report import printable
+
+        data = checked(run)
+        if not data["artifact"]:
+            raise HTTPException(404)
+        try:
+            body = printable(data)
+        except (KeyError, IndexError, ValueError, TypeError):
+            raise HTTPException(409, "Unable to verify draft") from None
+        return Response(
+            body,
+            media_type="text/plain",
+            headers={
+                "Content-Disposition": 'attachment; filename="aegis-private-report.txt"'
+            },
+        )
 
     @app.get("/api/runs/{run}/trace")
     def download(run: str):

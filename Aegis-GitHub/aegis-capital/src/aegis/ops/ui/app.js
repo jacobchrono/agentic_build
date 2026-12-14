@@ -192,7 +192,8 @@ function panel() {
               ? "Human review recorded"
               : "Draft · Awaiting review",
         ) +
-        "</span></div>" +
+        '</span><a id="reportFile" href="/api/runs/' + safe(run.id) +
+        '/report">↓ Private report</a></div>' +
         (issues.length
           ? '<div class="box alert"><b>No actionable recommendation</b><br>' +
             issues.map(safe).join(" · ") +
