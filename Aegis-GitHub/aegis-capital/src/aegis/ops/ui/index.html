@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Operations Center · Aegis</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/assets/style.css" />
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap flex">
+        <div class="brand">
+          <svg width="31" height="34" viewBox="0 0 31 34" aria-hidden="true">
+            <path fill="#59e1c6" d="M15 0L30 6V20L15 34L0 20V6Z" />
+            <path
+              fill="#112945"
+              d="M15 6L25 24H20L15 14L10 24H5ZM15 19L18 24H12Z"
+            /></svg
+          >Aegis <span>Capital Intelligence</span>
+        </div>
+        <nav>
+          <a hidden id="reader" href="/reader">Company research →</a>
+          <span class="lock">Private workspace</span>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="flex head">
+        <div>
+          <h1>Agent Operations Center</h1>
+          <div id="sync" role="status">Checking the task store…</div>
+        </div>
+        <div class="controls">
+          <select id="runs" aria-label="Select historical run"></select
+          ><a id="download">↓ Trace JSON</a>
+        </div>
+      </div>
+      <div id="content" hidden>
+        <div id="context"></div>
+        <section class="stats" id="stats"></section>
+        <div class="layout">
+          <div class="card flow">
+            <div class="flex">
+              <h2>Research workflow</h2>
+              <div id="progress"></div>
+            </div>
+            <div class="legend">
+              <span class="done">Completed</span
+              ><span class="active">Active</span
+              ><span class="queued">Queued</span
+              ><span class="failed">Blocked or failed</span>
+            </div>
+            <div id="graph"></div>
+            <p class="note">
+              Select a task to inspect its assignment, evidence and handoffs.
+              Arrows follow recorded delegation.
+            </p>
+          </div>
+          <aside class="card">
+            <div class="flex">
+              <h2>Task inspector</h2>
+              <span id="taskNo"></span>
+            </div>
+            <div id="inspector"></div>
+          </aside>
+        </div>
+        <div class="card records">
+          <div class="tabs" aria-label="Research records">
+            <button data-view="report">Committee report</button
+            ><button data-view="events">Execution log</button
+            ><button data-view="evidence">Evidence</button
+            ><button data-view="usage">Usage &amp; cost</button
+            ><button data-view="history">History</button>
+          </div>
+          <div id="panel"></div>
+        </div>
+        <footer>
+          Private research · Human review required · No trade execution
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>

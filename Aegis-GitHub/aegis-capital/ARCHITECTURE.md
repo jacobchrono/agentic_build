@@ -17,3 +17,7 @@ Each SDK call creates a role-specific Agent and invokes Runner with structured P
 Real input data and model opinions remain separate. Model reasoning is not recorded. Observable prompts, validated outputs, tools, dependencies, errors, timing, receipts and vetoes are inspectable. The runtime has no publishing or execution tool.
 
 The scheduler submits once per UTC key on weekdays after 22:00, Saturday after 12:00, and on the first day of each calendar quarter after 12:00. Optional SEC watches poll at 15-minute intervals. Initial discovery establishes an accession baseline. A newly observed 10-Q, 10-K, 8-K or amendment triggers an independent job. Unreconciled new filings block approval. Run a single scheduler per scope. Refresh the dated financial snapshot separately.
+
+## Observability
+
+The private web service polls consistent read transactions every five seconds. It verifies evidence and artifact digests on each detail load, re-evaluates current review blockers, and renders stored tasks and parent links. An empty database renders an empty state. The trace endpoint includes original unverified responses even if commentary is withheld from the committee panel. Only the CLI can submit or sign a draft. See [OPERATIONS.md](OPERATIONS.md) for deployment and recovery.

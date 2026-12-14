@@ -33,3 +33,4 @@ dev=["pytest","ruff"]
 
 [tool.setuptools.package-data]
 aegis = ["research.html"]
+"aegis.ops" = ["ui/*"]

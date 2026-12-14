@@ -1,0 +1,31 @@
+x-base: &base
+  image: aegis-ops:local
+  build: .
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  volumes: [state:/state]
+services:
+  ops:
+    <<: *base
+    ports: ["127.0.0.1:3000:3000"]
+    environment: [AEGIS_OPS_TOKEN]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  worker:
+    <<: *base
+    profiles: [inference]
+    command: ["worker"]
+    environment: &runtime [AEGIS_PROVIDER,AEGIS_MODEL,OPENAI_API_KEY,AEGIS_ALLOW_SPEND,AEGIS_RUN_LIMIT,AEGIS_MONTH_LIMIT,AEGIS_INPUT_RATE,AEGIS_OUTPUT_RATE,AEGIS_CONCURRENCY]
+  scheduler:
+    <<: *base
+    profiles: [scheduled]
+    command: ["schedule","IBM","--watch-sec"]
+    environment: *runtime
+volumes:
+  state:

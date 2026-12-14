@@ -7,3 +7,5 @@ The stock-data request extends the public surface with curated website links and
 Preserve agents.py and the original report path as a zero-cost regression harness. Separate inference from the public web root and original warehouse writer. External headlines remain display-only. Cover-page shares require a single dated record matched to the latest accession.
 
 Use the Agents SDK with a loopback OpenAI-compatible inference server for zero-fee live validation. A hosted backend is disabled unless credentials, limits, rates and explicit spending authorization are all set. Use schema-driven function selection because an initial small-model native tool-choice probe returned plain prose. Each selected capability is invoked through the SDK under the task's allowlist.
+
+The Operations Center uses a read-only FastAPI service and a separate trusted CLI for submission and approval. No credentials or reports belong in docs/. A minimal Docker build context and a non-root image keep the reviewed public snapshot separate from writable private state. The web service needs no model credential. A single-node deployment avoids distributed lease ambiguity.

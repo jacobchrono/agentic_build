@@ -1,6 +1,6 @@
 # Aegis Capital Intelligence
 
-A public dashboard of financial statements and Treasury yields, with a separate local research prototype.
+A public dashboard of financial statements and Treasury yields, with a separate [private Agent Operations Center](Aegis-GitHub/aegis-capital/OPERATIONS.md) and offline synthetic demo.
 
 **[Open the dashboard](https://jacobchrono.github.io/agentic_build/)** · [Methods and sources](https://jacobchrono.github.io/agentic_build/#sources) · [Python project](Aegis-GitHub/aegis-capital/)
 

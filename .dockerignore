@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!Aegis-GitHub/aegis-capital/pyproject.toml
+!Aegis-GitHub/aegis-capital/uv.lock
+!Aegis-GitHub/aegis-capital/src/
+!Aegis-GitHub/aegis-capital/src/**
+**/__pycache__/
+**/*.pyc
+!docs/snapshot.json
