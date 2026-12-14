@@ -21,3 +21,5 @@ The scheduler submits once per UTC key on weekdays after 22:00, Saturday after 1
 ## Observability
 
 The private web service polls consistent read transactions every five seconds. It verifies evidence and artifact digests on each detail load, re-evaluates current review blockers, and renders stored tasks and parent links. An empty database renders an empty state. The trace endpoint includes original unverified responses even if commentary is withheld from the committee panel. Only the CLI can submit or sign a draft. See [OPERATIONS.md](OPERATIONS.md) for deployment and recovery.
+
+In committee-3 the CIO chooses a material question for the requested mandate, routes the specialist and reviser, then assesses whether the revised work resolves the challenge. It can proceed or commission one additional evidence check by Data, Macro, News, Quant or Fundamentals. Portfolio and the final CIO receive any further findings. The mandatory independent review stages have no bypass. Audit and Compliance see the revised and portfolio proposals without each other's judgments. The underlying model can be shared across roles, so judgments can be correlated.

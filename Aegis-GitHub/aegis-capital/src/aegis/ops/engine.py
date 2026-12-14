@@ -20,6 +20,12 @@ class Revision(Strict):
     question: str
 
 
+class Assessment(Strict):
+    follow_up: Literal["proceed", "Data", "Macro", "News", "Quant", "Fundamentals"]
+    rationale: str
+    question: str
+
+
 class Finding(Strict):
     conclusion: str
 
@@ -131,7 +137,7 @@ async def perform(db, t, model):
     if stage == "plan":
         plan = await ask(
             CIO
-            + "Choose the most relevant specialist. Ask a qualitative question about whether free cash flow supports valuation. Do not ask for numbers. Do not assume outside events.",
+            + "Choose the most relevant specialist. Choose the most material uncertainty for this mandate and pose a qualitative question about it. Do not ask for numbers. Do not assume outside events.",
             {
                 "sector": packet["sector"],
                 "fundamentals": tools["fundamentals"],
@@ -162,6 +168,32 @@ async def perform(db, t, model):
             ],
         )
         return
+    if stage == "assess":
+        # A second research loop is optional. Controls cannot be skipped or repeated.
+        assessment = await ask(
+            CIO + "Evaluate whether the revised analysis resolves the challenge. "
+            "If a material gap remains, ask one specialist a targeted question. "
+            "Otherwise choose proceed. Give the evidence gap or resolution as the rationale.",
+            {k: past[k] for k in ("plan", "analysis", "challenge", "revision")},
+            Assessment,
+        )
+        if assessment.follow_up == "proceed":
+            child = step(
+                "portfolio",
+                "Portfolio",
+                revised=past["revision"]["conclusion"],
+                assessment=assessment.rationale,
+            )
+        else:
+            child = step(
+                "follow_up",
+                assessment.follow_up,
+                question=assessment.question,
+                gap=assessment.rationale,
+                revision=past["revision"]["conclusion"],
+            )
+        db.finish(t, assessment.model_dump(), [child])
+        return
     blocks = vetoes(packet)
     for k in ("risk", "audit", "compliance"):
         if k in past and past[k]["decision"] == "veto":
@@ -182,6 +214,8 @@ async def perform(db, t, model):
                         "compliance",
                     )
                 },
+                "assessment": past.get("assess"),
+                "further_evidence": past.get("follow_up"),
                 "valuation": tools["valuation"],
                 "vetoes": blocks,
             },
@@ -223,7 +257,15 @@ async def perform(db, t, model):
         inputs["analyst_data"] = tools[past["analysis"]["source"]]
     if stage in {"audit", "compliance"}:
         # Do not prime independent reviewers with other reviewers' conclusions.
-        inputs = {tool: data, "source_checks": tools["quality"]}
+        inputs = {
+            tool: data,
+            "source_checks": tools["quality"],
+            "revision": past["revision"]["conclusion"],
+            "portfolio": past["portfolio"]["conclusion"],
+            "follow_up": past.get("follow_up"),
+        }
+        if stage == "audit":
+            inputs["revision_evidence"] = tools[past["revision"]["source"]]
         purpose += " Evaluate only your own mandate and explicitly state its limit."
     if stage == "risk":
         inputs["revision"] = past["revision"]
@@ -260,7 +302,14 @@ async def perform(db, t, model):
     elif stage == "challenge":
         child = step("reconsider", "CIO", weakness=answer.conclusion)
     elif stage == "revision":
-        child = step("portfolio", "Portfolio", revised=answer.conclusion)
+        child = step("assess", "CIO", revision=answer.conclusion)
+    elif stage == "follow_up":
+        child = step(
+            "portfolio",
+            "Portfolio",
+            revised=past["revision"]["conclusion"],
+            additional_evidence=result,
+        )
     elif stage == "portfolio":
         child = step("risk", "Risk", proposal=answer.conclusion)
     elif stage == "risk":
@@ -279,7 +328,7 @@ async def perform(db, t, model):
         if blocks != past["decision"]["vetoes"]:
             raise ValueError("Review gates changed")
         artifact = {
-            "version": "committee-2",
+            "version": "committee-3",
             "price": packet["price"],
             "shares": packet["shares"],
             "symbol": t["symbol"],

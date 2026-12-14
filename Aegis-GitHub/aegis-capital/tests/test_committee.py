@@ -6,7 +6,15 @@ from datetime import UTC, datetime
 
 import pytest
 
-from aegis.ops.engine import Control, Decision, Finding, Plan, Revision, worker
+from aegis.ops.engine import (
+    Assessment,
+    Control,
+    Decision,
+    Finding,
+    Plan,
+    Revision,
+    worker,
+)
 from aegis.ops.evidence import SNAPSHOT, packet, valuation, vetoes
 from aegis.ops.model import Config, invoke
 from aegis.ops.store import Store, digest
@@ -18,6 +26,8 @@ class Scripted:
     async def ask(self, db, t, instruction, context, schema):
         if schema == Plan:
             return Plan(specialist="News", question="Test plan")
+        if schema == Assessment:
+            return Assessment(follow_up="Data", rationale="Test gap", question="Verify")
         if schema == Revision:
             return Revision(delegate="Quant", question="Test revision")
         if schema.__name__ == "AnalystNote":
@@ -43,6 +53,9 @@ def test_mock_committee_cannot_override_veto(tmp_path):
     assert "risk veto" in trace["artifact"]["vetoes"]
     assert trace["tasks"][3]["agent"] == "News"
     assert trace["tasks"][6]["agent"] == "Quant"
+    assert trace["tasks"][7]["stage"] == "assess"
+    assert trace["tasks"][8]["agent"] == "Data"
+    assert trace["tasks"][8]["request"]["question"] == "Verify"
     assert any(e["type"] == "tool_result" for e in trace["events"])
     with pytest.raises(PermissionError):
         db.approve(run, trace["artifact_hash"], "tester")
