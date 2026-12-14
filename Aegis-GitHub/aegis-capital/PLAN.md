@@ -40,7 +40,7 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 ## Agent architecture milestones, December 2026
 
 - [x] A0 audit the original pipeline and preserve the 56-issuer data dashboard, add personal feed reader, AR and MA evaluation and filing share counts.
-- [ ] A1 persist immutable evidence, leases, handoffs, budgets and scheduling independently of the offline demo.
+- [x] A1 persist immutable evidence, leases, handoffs and budgets independently of the offline demo.
 - [ ] A2 connect CIO and specialist agents through the OpenAI Agents SDK. Add independent valuation, challenge, risk and review controls.
-- [ ] A3 privately expose real events, graph, evidence and artifacts via FastAPI. Test recovery and Docker deployment.
+- [ ] A3 schedule jobs and privately expose real events, graph, evidence and artifacts via FastAPI. Test recovery and Docker deployment.
 - [ ] A4 run live inference, validate the complete trace and document coverage and remaining gates.
