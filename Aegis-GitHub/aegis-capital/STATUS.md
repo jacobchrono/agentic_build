@@ -1,3 +1,22 @@
+# Current handoff · 2026-12-14
+
+Run commands from Aegis-GitHub/aegis-capital with Python 3.12. See [OPERATIONS.md](OPERATIONS.md) for local inference, private trace download, replay, controls and deployment. The static dashboard, deterministic demo and private model runtime are separate. No agent service runs on Pages.
+
+## Verified
+
+- Locked environment, Ruff and 49 offline tests passed locally. The 141 warnings were dependency deprecations. The original synthetic DuckDB demo generated two XLSX and six DOCX files again. GitHub Actions and Pages succeeded at 27e68ba. Browser checks at 1440 and 390 pixels covered all five recorded graph histories and trace exports and all four report downloads. The final non-root Docker image passed a fresh private web smoke test with authenticated history, unauthenticated rejection and IBM snapshot loading.
+- The Agents SDK ran actual inference through a loopback llama.cpp server. A final weekly review completed 15 tasks, 11 SDK financial tool calls, 23 model responses, 5,982 input tokens, 845 output tokens and 165 events. The CIO chose a macroeconomic question. Fundamentals invoked its financial tool. Challenge raised a downside scenario. The CIO requested a revision and then ordered another check. The model repeated the original scenario. Risk, audit and compliance vetoed. The reporter sealed the draft. The CLI verified all handoffs, receipts and tool values with zero outstanding requests. API spend was zero. Inference and scheduling are stopped.
+- In total, four local-model drafts passed trace reconciliation. None passed the investment review gates. The first failed SDK attempt remains in the private history. No hosted model calls, trade execution or outbound recommendations occurred. All raw traces and drafts remain in ignored local storage. Cloning Git starts with an empty history.
+- 56 companies remain on Pages. Of 29 additional private candidates, 23 normalized successfully. No index completeness claim. A separate private reader has 224 personal-use article links and 21 daily series. Articles do not enter the language model. The news agent uses current SEC reports.
+
+## Resume safely
+
+Run `uv sync --locked`, `uv run --offline pytest -q`, `uv run --offline ruff check .` and `uv run --offline aegis-ops history`. Use a trusted local model and fresh authorized captures for new work. Inspect the distinction between a stress assumption and an observed event before evaluating model quality. A small shared model repeated unsupported statements across roles. Independent reviewer prompts alone did not prevent this. Prioritize independently sourced counterevidence, reviewed issuer mappings and longer walk-forward samples. Hosted inference and continuous deployment of the private service require separate configuration and evaluation.
+
+## Historical implementation log
+
+The following entries describe earlier milestones and their limitations at the time.
+
 Empty workspace initialized. No authorized datasets supplied.
 M0 initial CLI doctor and strict validation passed (1 test). CI defined, remote execution unverified.
 M1 offline warehouse and provider parsing passed (4 tests). No SEC user agent, approved market feed or membership history. Pilot deferred.

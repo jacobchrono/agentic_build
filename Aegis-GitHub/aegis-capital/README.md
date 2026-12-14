@@ -3,7 +3,7 @@
 The [private Agent Operations Center](OPERATIONS.md) uses a separate OpenAI Agents SDK runtime and durable research queue.
 
 The local demo uses only synthetic data. The public data-only dashboard is documented in the repository root.
-Use Python 3.12 and uv from the repository root on PowerShell or WSL. In this cloud shell first run `export UV_CACHE_DIR=/tmp/aci-cache`. Initial synchronization needs access to the package index or a populated cache.
+Run the following commands from Aegis-GitHub/aegis-capital using Python 3.12 and uv on PowerShell or WSL. In this cloud shell first run `export UV_CACHE_DIR=/tmp/aci-cache`. Initial synchronization needs access to the package index or a populated cache.
 
 ```
 uv sync --locked

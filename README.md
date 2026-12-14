@@ -8,7 +8,15 @@ The static dashboard in `docs/` covers 56 selected issuers across 22 industries.
 
 Each company has a price link and an optional [TradingView chart](https://www.tradingview.com/widget-docs/widgets/charts/symbol-overview/). Opening the chart contacts TradingView and may use third-party storage. Prices may be delayed or unavailable. Chart data stays with the provider, outside the snapshot, downloads and models. If the widget is blocked, use the direct ticker price link. Pages has no account, API key, price database, ratings, forecast outputs or trading integration.
 
-## Private company reviews and ARIMA
+## Private agent research
+
+The [operator guide](Aegis-GitHub/aegis-capital/OPERATIONS.md) covers the FastAPI console, Docker, asynchronous workers, scheduling, API limits and the isolated local-model option. The CIO and eleven specialist roles use the OpenAI Agents SDK, typed handoffs and Python financial tools. Inspect actual execution history, vetoes, token receipts and evidence in the private Operations Center. A new installation starts empty. Private reports require human review and have no publication or trading integration.
+
+[Architecture](Aegis-GitHub/aegis-capital/ARCHITECTURE.md) · [Validation and live-run limitations](Aegis-GitHub/aegis-capital/STATUS.md) · [Security](Aegis-GitHub/aegis-capital/SECURITY.md) · [Development plan](Aegis-GitHub/aegis-capital/PLAN.md)
+
+## Private company reviews, firm news and forecasting
+
+The optional company news panel loads third-party content on request. The private reader and price experiments stay outside Pages. Daily research compares ARIMA(1,1,0), AR(2) and MA(1) against an unchanged-close benchmark.
 
 [Setup, input requirements and model limitations](Aegis-GitHub/aegis-capital/RESEARCH.md) · Run `uv run aegis-research --offline` for all company reviews from the Python directory. Use `uv run aegis-research --demo-ibm` to include the provider's online example. No plugin or account is needed for that example. Other tickers require an authorized API key or CSV. Generated HTML stays in gitignored outputs. Keep it out of Pages.
 

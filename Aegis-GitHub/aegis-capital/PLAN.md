@@ -1,7 +1,11 @@
+# Implementation plan
+
+See [STATUS.md](STATUS.md) for the current handoff. Earlier milestones track the full master specification. The agent runtime milestones appear below.
+
 - [ ] M0 Foundation: inspect environment, project setup, repository guidance, architecture/ADR, source registry, config, CLI, fixtures, contracts, tests and CI.
 - [ ] M1 Data vertical slice: fixture universe, EDGAR/price/macro adapters, bronze/silver/gold, identity and historical membership, data quality and coverage, point-in-time query. Then permissioned diverse five-issuer pilot.
 - [ ] M2 Deterministic analytics: statements, factors, DCF/comps, macro, scenarios, risk, reproducible math with golden tests. Build simple paper strategy and historical safety gates.
-- [ ] M3 Agent orchestration: bounded agent roles, evidence ledger, structured outputs, mock/optional LLM, CIO/red team/review, idempotent task runner and cost control.
+- [x] M3 Agent orchestration: bounded agent roles, evidence ledger, structured outputs, mock/optional LLM, CIO/red team/review, idempotent task runner and cost control.
 - [ ] M4 Reporting: executive Excel workbook with native charts, screener/company views, company report and quarterly draft, chart/metric tie-out and publication gate. Ensure offline end-to-end is useful.
 - [ ] M5 Full universe: authorized membership import, incremental backfill and scale profiling, report actual coverage; parallel work only within limits. Expand sector lenses and all three strategies. Add full-universe report batch generation and incremental updates.
 - [ ] M6 Backtesting & validation: point-in-time historical data if authorized, walk-forward research, costs, benchmarking, holdout validation, risk scenarios, forecast scorecard. If historical membership missing, block proper universe-level historical performance claims.
@@ -35,7 +39,8 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 - [x] Expand company profiles, current reports and reconciled trailing comparisons. Add opt-in price charts and direct links.
 - [x] Build private operating reviews, a daily API and CSV adapter, and the initial ARIMA walk-forward experiment.
 - [ ] Confirm display in a browser with working TradingView connectivity, monitor the loader pin and check Chevron and PepsiCo links manually.
-- [ ] Obtain permitted daily coverage beyond IBM, review corporate actions and evaluate longer untouched samples. Add valuation and downside scenarios before considering recommendations.
+- [x] Add permitted daily coverage beyond IBM and a separate private cash yield sensitivity with downside scenarios.
+- [ ] Review corporate actions and evaluate longer untouched price samples before considering recommendations.
 
 ## Agent architecture milestones, December 2026
 
@@ -43,7 +48,10 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 - [x] A1 persist immutable evidence, leases, handoffs and budgets independently of the offline demo.
 - [x] A2 connect CIO and specialist agents through the OpenAI Agents SDK. Add independent valuation, challenge, risk and review controls.
 - [x] A3 schedule jobs and privately expose real events, graph, evidence and artifacts via FastAPI. Test recovery and Docker deployment.
-- [ ] A4 run live inference, validate the complete trace and document coverage and remaining gates.
+- [x] A4 run live local inference, validate the complete trace and document coverage and remaining gates.
 - [x] Add private SEC candidate capture and replay with accounting checks and explicit exclusions. Accept authorized constituent files.
 - [ ] Verify membership vintages and ticker mappings against a permitted index roster. Reconcile six excluded issuer histories and review each additional issuer before enabling valuations.
 - [x] Reconcile financial tool outputs, model receipts and delegated tasks against sealed draft hashes. Reject incomplete records at approval.
+
+- [ ] Test an approved hosted model separately with explicit billing authorization. Benchmark independent gap detection against expert-reviewed evidence before relying on any model opinion.
+- [ ] Before continuous private deployment, validate restores, access control, quotas, alerts and scheduler availability on the chosen host. No persistent worker or scheduler is enabled by default.
