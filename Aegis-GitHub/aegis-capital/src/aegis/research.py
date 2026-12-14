@@ -13,6 +13,7 @@ from jinja2 import Environment, PackageLoader, StrictUndefined
 from .daily import PriceError, csv_prices, fetch_daily
 from .public_data import ACCESSION
 from .public_sources import ISSUERS
+from .reader import news_url, read_feeds
 
 # Sector-specific diligence questions. These are prompts to check, not claims of fact.
 QUESTIONS = {
@@ -131,7 +132,9 @@ def chart_points(model):
     }
 
 
-def render(snapshot: dict, models: dict, errors: dict, stamp: str, digest: str) -> str:
+def render(
+    snapshot: dict, models: dict, errors: dict, stamp: str, digest: str, feeds=None
+) -> str:
     rows = []
     for c in snapshot["issuers"]:
         s = c["symbol"]
@@ -153,6 +156,8 @@ def render(snapshot: dict, models: dict, errors: dict, stamp: str, digest: str) 
             {
                 "c": c,
                 "review": review(c),
+                "articles": (feeds or {}).get(s, []),
+                "news_url": news_url(s),
                 "evidence": evidence,
                 "model": model,
                 "chart": chart_points(model) if model else None,
@@ -183,7 +188,7 @@ def batch_symbols(number):
     return sorted(ISSUERS)[start : start + BATCH_SIZE]
 
 
-def generate(symbols, key, csv, now, snapshot_bytes):
+def generate(symbols, key, csv, now, snapshot_bytes, personal_reader=False):
     from .forecast import forecast
 
     snapshot = json.loads(snapshot_bytes)
@@ -215,9 +220,10 @@ def generate(symbols, key, csv, now, snapshot_bytes):
             models[s] = {**forecast(series, now), "hash": sha, "source": source}
         except PriceError as error:
             errors[s] = str(error)
+    feeds = read_feeds(ISSUERS, now.to_pydatetime()) if personal_reader else None
     digest = hashlib.sha256(snapshot_bytes).hexdigest()
     return (
-        render(snapshot, models, errors, now.isoformat(), digest),
+        render(snapshot, models, errors, now.isoformat(), digest, feeds),
         len(models),
         errors,
     )
@@ -244,7 +250,14 @@ def main():
         help="One alphabetical API batch for authorized private use",
     )
     mode.add_argument("--csv", type=Path, help="Permitted local raw USD daily CSV")
+    parser.add_argument(
+        "--personal-reader",
+        action="store_true",
+        help="Include Google News RSS in a personal, noncommercial report",
+    )
     args = parser.parse_args()
+    if args.personal_reader and args.offline:
+        parser.error("The personal RSS reader needs a network-enabled mode")
     root = Path(__file__).resolve().parents[2]
     snapshot = root.parents[1] / "docs/snapshot.json"
     if not (root / "pyproject.toml").is_file() or not snapshot.is_file():
@@ -270,7 +283,7 @@ def main():
     now = pd.Timestamp.now(tz="UTC")
     try:
         html, count, errors = generate(
-            symbols, key, args.csv, now, snapshot.read_bytes()
+            symbols, key, args.csv, now, snapshot.read_bytes(), args.personal_reader
         )
     except (PriceError, OSError) as error:
         parser.error(str(error))

@@ -56,3 +56,30 @@ def test_synthetic_trailing_totals():
     quarters[-2]["amended"] = False
     quarters[-3]["label"] = "Q1"
     assert not trailing(quarters)
+
+
+def test_shares_ignore_ambiguous_or_late_cover_counts():
+    from aegis.company import cover_shares
+
+    q = {
+        "end": "2026-01-01",
+        "id": "fake",
+        "amended": False,
+        "filed": "2026-02-01",
+        "form": "10-Q",
+    }
+    record = {
+        "accn": "fake",
+        "form": "10-Q",
+        "end": "2026-01-17",
+        "filed": "2026-02-01",
+        "val": 10,
+    }
+    rows = [record]
+    facts = {"dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": rows}}}}
+    assert cover_shares(facts, q) == {"value": 10, "date": "2026-01-17", "id": "fake"}
+    rows.append(record)
+    assert not cover_shares(facts, q)
+    rows.pop()
+    record["end"] = "2026-02-02"
+    assert not cover_shares(facts, q)

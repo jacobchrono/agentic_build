@@ -675,12 +675,13 @@ select.company {
 .issuer-info .tools {
   gap: 16px;
 }
-#stock {
+#stock,
+#news {
   color: #194fb2;
   font-size: 12px;
   padding: 7px 10px;
 }
-#quotes iframe {
+.external iframe {
   display: block;
   height: 400px;
   width: 100%;
@@ -728,4 +729,22 @@ select.company {
     flex-wrap: wrap;
     gap: 3px;
   }
+}
+
+#news {
+  background: #e8f4f1;
+  color: #00654d;
+  border-color: #b7e0d7;
+}
+.external {
+  margin-bottom: 16px;
+}
+.external .row {
+  flex-wrap: wrap;
+}
+.external .note {
+  margin-top: 8px;
+}
+#headlines iframe {
+  height: 500px;
 }

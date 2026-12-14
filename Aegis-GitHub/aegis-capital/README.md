@@ -55,3 +55,5 @@ bash scripts/convert.sh outputs/review outputs/openoffice
 The Q1 v1 review uses 10% WACC and 2% perpetual growth as fixed independent assumptions. It reconciles raw prices, sales-period cash flows, reported scenario outputs and quarter returns within absolute tolerance 1e-8. Terminal share equals discounted perpetuity divided by enterprise value. The review compares each model price with the cutoff close. Next-quarter OCF divided by revenue below the prior fiscal quarter triggers manual review. No probability or investment recommendation is implied. Derivative drafts are separate from the original manifest. The OpenOffice scripts require Apache's bundled legacy interpreter only for the local conversion process. No new service is installed.
 
 See [private research setup](RESEARCH.md) for the daily price adapter, offline reviews, CSV import, IBM example and five-session ARIMA diagnostics. This workflow is separate from the synthetic OpenOffice demonstrations and the public data-only dashboard.
+
+See [architecture](ARCHITECTURE.md) and [milestones](PLAN.md) for the agent upgrade. The original demo and financial reporting commands remain available.

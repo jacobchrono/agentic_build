@@ -195,31 +195,48 @@ function draw({ points, keys, type, formatter, short }, idx) {
   });
 }
 function marketPanel() {
-  const { symbol, exchange, profile } = company;
+  const { symbol, exchange, profile, coverShares } = company;
   const market = exchange.toUpperCase();
-  return `<div class="row issuer-info"><p class="muted">SEC business address · ${profile.location} &nbsp; / &nbsp; SIC ${profile.sic} · ${profile.industry}</p>
+  const instrument =
+    "https://www.tradingview.com/symbols/" + market + "-" + symbol + "/";
+  return `<div class="row issuer-info"><div><p class="muted">SEC business address · ${profile.location} &nbsp; / &nbsp; SIC ${profile.sic} · ${profile.industry}</p>
+ ${coverShares ? `<p class="muted">Shares outstanding · ${fmt(coverShares.value, 0)} on ${day(coverShares.date)} · ${filing(company, coverShares.id, "SEC cover page")}</p>` : ""}</div>
  <div class="tools"><a id="website" target="_blank" rel="noopener noreferrer" href="${profile.website}">Company website →</a>
- <a id="priceLink" target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/symbols/${market}-${symbol}/">${symbol} price →</a>
- <button id="stock" aria-expanded="false" aria-controls="quotes">Show TradingView chart</button></div></div>
- <section class="panel" id="quotes" hidden><div class="row"><h2>${symbol} · Stock price</h2><span class="muted">External chart · Quotes may be delayed</span></div></section>`;
+ <a id="priceLink" target="_blank" rel="noopener noreferrer" href="${instrument}">${symbol} price →</a>
+ <button id="stock" aria-expanded="false" aria-controls="quotes">Show TradingView chart</button>
+ <button id="news" aria-expanded="false" aria-controls="headlines">Company news</button></div></div>
+ <section class="panel external" id="quotes" hidden><div class="row"><h2>${symbol} · Stock price</h2><span class="muted">External chart · Quotes may be delayed</span></div></section>
+ <section class="panel external" id="headlines" hidden><div class="row"><h2>${company.name} in the news</h2>
+ <div class="tools"><a href="${instrument}news/" id="newsLink" target="_blank" rel="noopener noreferrer">TradingView news →</a>
+ <a href="https://news.google.com/search?q=${encodeURIComponent(company.name + " " + symbol + " stock")}&amp;hl=en-US&amp;gl=US&amp;ceid=US:en" target="_blank" rel="noopener noreferrer">Google News →</a></div></div>
+ <p class="note">External coverage from TradingView. Headlines may include opinion. Check the original articles and <a href="#financials">SEC disclosures</a>.</p></section>`;
 }
-function togglePrice() {
-  const panel = $("#quotes");
-  const button = $("#stock");
+function toggleWidget(kind) {
+  const news = kind === "news";
+  const button = document.getElementById(kind);
+  const panel = document.getElementById(button.getAttribute("aria-controls"));
+  const label = news ? "Company news" : "Show TradingView chart";
   if (panel.hidden) {
     const frame = document.createElement("iframe");
-    // The cross-origin chart needs its own storage. Pin the parent loader in quote.js.
     frame.referrerPolicy = "no-referrer";
-    frame.title = company.symbol + " price and volume from TradingView";
+    frame.title =
+      company.symbol +
+      (news ? " news" : " price and volume") +
+      " from TradingView";
     frame.src =
-      "quote.html?symbol=" +
-      encodeURIComponent(company.exchange.toUpperCase() + ":" + company.symbol);
+      "quote.html?" +
+      new URLSearchParams({
+        symbol: company.exchange.toUpperCase() + ":" + company.symbol,
+        kind,
+      });
     panel.append(frame);
   } else panel.querySelector("iframe").remove();
   panel.hidden = !panel.hidden;
   button.textContent = panel.hidden
-    ? "Show TradingView chart"
-    : "Close TradingView chart";
+    ? label
+    : news
+      ? "Close news"
+      : "Close TradingView chart";
   button.setAttribute("aria-expanded", String(!panel.hidden));
 }
 function trailingPanel() {
@@ -587,7 +604,7 @@ function sources() {
   );
   return `<div class="row title"><div><h1>Sources and methods</h1><p class="sub">Snapshot completed ${data.asOf.slice(0, 19).replace("T", " ")} UTC</p></div><a class="download" download href="snapshot.json">↓ &nbsp;Download JSON</a></div>
  <div class="notes"><section class="panel prose"><h2>Coverage</h2>
- <p>${data.issuers.length} selected U.S. issuers. No official index membership, forecasts or recommendations. Company sites are curated links. The optional stock chart connects your browser to TradingView only when opened. Prices may be delayed and are excluded from the snapshot and downloads. This is a manually refreshed snapshot. Companies have different fiscal calendars.</p>
+ <p>${data.issuers.length} selected U.S. issuers. No official index membership, forecasts or recommendations. Company sites are curated links. Opening a chart or company news panel contacts TradingView. External headlines and potentially delayed prices are excluded from the snapshot and downloads. Shares outstanding use a single reported count from the latest financial filing cover page when available. The share date can differ from the statement date. This is a manually refreshed snapshot. Companies have different fiscal calendars.</p>
  <p><a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC EDGAR</a> provides consolidated US GAAP facts. The <a href="${data.sources.listing.url}">listing file</a> verifies tickers and CIKs. Submissions provide business addresses, SEC industry codes, the last eight current reports and acceptance times where available. Older records can have filing dates only. This history is unsuitable for point-in-time backtesting.</p>
  <p><a href="https://home.treasury.gov/treasury-daily-interest-rate-xml-feed">U.S. Treasury</a> provides ${data.rates.length} daily par yield curves. Download annual XML ${Object.keys(
    data.sources,
@@ -693,7 +710,10 @@ function render() {
       state.symbol = e.target.value;
       render();
     };
-  if ($("#stock")) $("#stock").onclick = togglePrice;
+  for (const kind of ["stock", "news"]) {
+    const el = document.getElementById(kind);
+    if (el) el.onclick = () => toggleWidget(kind);
+  }
   if ($("#csv")) $("#csv").onclick = download;
   plots.forEach(draw);
 }

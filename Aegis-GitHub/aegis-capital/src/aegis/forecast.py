@@ -1,6 +1,7 @@
-"""ARIMA research experiment. No signal, recommendations or order interface."""
+"""Fixed-order research models with a common walk-forward scorecard."""
 
 import warnings
+from statistics import NormalDist
 
 import exchange_calendars as xc
 import numpy as np
@@ -11,24 +12,44 @@ from .daily import PriceError
 
 HORIZON = 5
 WINDOWS = 6
-MODEL = "Log ARIMA(1,1,0) · v1"
+MODEL = "ARIMA(1,1,0)"
+ORDERS = {MODEL: (1, 1, 0), "AR(2)": (2, 0, 0), "MA(1)": (0, 0, 1)}
 
 
-def _fit(prices):
-    """Forecast log price with zero drift. Exponentiating returns conditional medians."""
+def _cumulative_interval(impulse, variance):
+    """Log-price uncertainty includes the covariance between future returns."""
+    weights = np.cumsum(impulse)
+    return NormalDist().inv_cdf(0.975) * np.sqrt(variance * np.cumsum(weights**2))
+
+
+def _fit(prices, name):
+    """Separate zero-drift log-level and stationary log-return specifications."""
     with warnings.catch_warnings():
         warnings.simplefilter("error", RuntimeWarning)
-        fit = ARIMA(100 * np.log(prices), order=(1, 1, 0), trend="n").fit()
+        levels = 100 * np.log(prices)
+        sample = levels if name == MODEL else np.diff(levels)
+        fit = ARIMA(sample, order=ORDERS[name], trend="n").fit()
         if not fit.mle_retvals["converged"]:
-            raise PriceError("ARIMA did not converge")
-        prediction = fit.get_forecast(HORIZON)
-        values = np.exp(
-            np.column_stack(
-                (prediction.predicted_mean, prediction.conf_int(alpha=0.05))
+            raise PriceError("Fit did not converge")
+        predicted = fit.get_forecast(HORIZON)
+        if name == MODEL:
+            log_path = np.column_stack(
+                (predicted.predicted_mean, predicted.conf_int(alpha=0.05))
             )
-            / 100
-        )
-        if not np.isfinite(values).all() or np.any(values <= 0):
+        else:
+            # AR/MA forecasts are returns. Accumulate to the same price target as ARIMA.
+            center = levels[-1] + np.cumsum(predicted.predicted_mean)
+            variance = fit.params[fit.param_names.index("sigma2")]
+            half = _cumulative_interval(
+                fit.impulse_responses(steps=HORIZON - 1), variance
+            )
+            log_path = np.column_stack((center, center - half, center + half))
+        values = np.exp(log_path / 100)
+        if (
+            not np.isfinite(values).all()
+            or np.any(values <= 0)
+            or np.any(values[:, 2] <= values[:, 1])
+        ):
             raise PriceError("Invalid forecast")
         return values
 
@@ -64,32 +85,48 @@ def forecast(closes: pd.Series, now: pd.Timestamp) -> dict:
         raise PriceError("Large move requires corporate-action review")
     if np.ptp(prices[:70]) == 0:
         raise PriceError("Constant training sample")
-    folds = []
-    try:
-        # The last training bar is origin-1. No evaluation observations enter that fit.
-        for origin in range(len(prices) - HORIZON * WINDOWS, len(prices), HORIZON):
-            point = _fit(prices[:origin])[-1, 0]
-            terminal = origin + HORIZON - 1
-            folds.append(
-                {
-                    "through": str(history.index[origin - 1].date()),
-                    "target": str(history.index[terminal].date()),
-                    "model": float(point),
-                    "baseline": float(prices[origin - 1]),
-                    "actual": float(prices[terminal]),
-                }
-            )
-        path = _fit(prices)
-    except (np.linalg.LinAlgError, RuntimeWarning, FloatingPointError, ValueError):
-        raise PriceError("Unstable ARIMA fit") from None
-    scores = pd.DataFrame(folds)
     dates = market.sessions_window(latest, HORIZON + 1)[1:]
+    trials = []
+    failures = []
+    for name in ORDERS:
+        try:
+            trials.append(_evaluate(name, history, prices, dates))
+        except (np.linalg.LinAlgError, RuntimeWarning, FloatingPointError, ValueError):
+            failures.append(name)
+    if not trials:
+        raise PriceError("No stable forecast fits")
+    # Preserve primary-model fields for consumers. Never select on holdout errors.
     return {
-        "method": MODEL,
+        **trials[0],
+        "trials": trials,
+        "failures": failures,
         "last": float(prices[-1]),
         "asOf": str(latest.date()),
         "first": str(history.index[0].date()),
         "history": prices.tolist(),
+        "sma20": float(prices[-20:].mean()),
+        "sma50": float(prices[-50:].mean()),
+    }
+
+
+def _evaluate(name, history, prices, dates):
+    folds = []
+    for origin in range(len(prices) - HORIZON * WINDOWS, len(prices), HORIZON):
+        point = _fit(prices[:origin], name)[-1, 0]
+        terminal = origin + HORIZON - 1
+        folds.append(
+            {
+                "through": str(history.index[origin - 1].date()),
+                "target": str(history.index[terminal].date()),
+                "model": float(point),
+                "baseline": float(prices[origin - 1]),
+                "actual": float(prices[terminal]),
+            }
+        )
+    path = _fit(prices, name)
+    scores = pd.DataFrame(folds)
+    return {
+        "method": name,
         "path": [
             {
                 "date": str(d.date()),

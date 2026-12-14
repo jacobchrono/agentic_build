@@ -160,3 +160,34 @@ def trailing(quarters, lag=False):
     if "profit" in now and not rows[-5].get("amended"):
         now["roa"] = 200 * now["profit"] / (rows[-1]["assets"] + rows[-5]["assets"])
     return {k: round(v, 5) for k, v in now.items()}
+
+
+def cover_shares(facts: dict, quarter: dict):
+    """Use one reported DEI cover-page count, never sum unresolved share classes."""
+    if quarter["amended"] or quarter.get("breaks"):
+        return None
+    records = (
+        facts.get("dei", {})
+        .get("EntityCommonStockSharesOutstanding", {})
+        .get("units", {})
+        .get("shares", [])
+    )
+    matches = [
+        r
+        for r in records
+        if r["accn"] == quarter["id"]
+        and r["filed"] == quarter["filed"]
+        and r["form"] == quarter["form"]
+        and quarter["end"] <= r["end"] <= quarter["filed"]
+    ]
+    if len(matches) != 1:
+        return None
+    row = matches[0]
+    count = row["val"]
+    if type(count) is not int or not 0 < count < 2**53:
+        raise ValueError("Invalid SEC share count")
+    return {
+        "value": count,
+        "date": date.fromisoformat(row["end"]).isoformat(),
+        "id": row["accn"],
+    }

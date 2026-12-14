@@ -53,7 +53,7 @@ code{overflow-wrap:anywhere}
  <div><h1>Company research</h1>
  <p class="muted">{{ rows|length }} companies &nbsp;·&nbsp; {{ count }} with price forecasts &nbsp;·&nbsp; Filing snapshot {{ asof }}</p></div>
  <select id="picker" aria-label="Company">
- {% for row in rows %}<option value="{{ row.c.symbol }}">{{ row.c.symbol }}{% if row.c.symbol != row.c.name %} · {{ row.c.name }}{% endif %}{% if row.model %} · ARIMA{% endif %}</option>{% endfor %}
+ {% for row in rows %}<option value="{{ row.c.symbol }}">{{ row.c.symbol }}{% if row.c.symbol != row.c.name %} · {{ row.c.name }}{% endif %}{% if row.model %} · models{% endif %}</option>{% endfor %}
  </select>
 </div>
 <p class="muted">Preliminary operating review only. Valuation, corporate actions and analyst review are outstanding. No buy or sell recommendation.</p>
@@ -80,6 +80,16 @@ code{overflow-wrap:anywhere}
 <section><h2>Operating trend</h2><p>{{ r.case }}</p><p>{{ r.watch }}</p></section>
 <section><h2>What to check next</h2><p>{{ r.test }}</p><p>{{ r.question }}</p></section>
 </div>
+<section class="articles">
+<div class="row"><h2>Company news</h2><a target="_blank" rel="noopener noreferrer" href="{{ row.news_url }}">Google News →</a></div>
+{% if row.articles %}
+{% for item in row.articles %}
+<p><a target="_blank" rel="noopener noreferrer" href="{{ item.link }}">{{ item.title }}</a>
+<br><small>{{ item.publisher }} · {{ item.published.strftime('%d %b %Y %H:%M UTC') }}</small></p>
+{% endfor %}
+<p class="muted">Google News RSS · Personal, non-commercial feed reader. Search results may include opinion or incidental mentions. Excluded from model and agent inputs.</p>
+{% else %}<p class="muted">No personal feed included. Open the link for current coverage.</p>{% endif %}
+</section>
 <section class="forecast">
 {% if f %}
 {% set last=f.path[-1] %}{% set chart=row.chart %}
@@ -89,7 +99,11 @@ code{overflow-wrap:anywhere}
 <div><dt>Last close</dt><dd>{{ usd(f.last) }}</dd></div><div><dt>{{ last.date }} median</dt><dd>{{ usd(last.median) }}</dd></div>
 <div><dt>95% lower bound</dt><dd>{{ usd(last.lower) }}</dd></div><div><dt>95% upper bound</dt><dd>{{ usd(last.upper) }}</dd></div>
 </dl>
-<p class="note">Five-session mean absolute error was <b>{{ usd(f.mae) }}</b> for ARIMA and <b>{{ usd(f.baselineMae) }}</b> for the last close. {% if f.mae >= f.baselineMae %}ARIMA failed to improve on the simpler benchmark.{% else %}ARIMA had smaller errors in this sample.{% endif %} Six historical checks are insufficient to establish predictive value.</p>
+<p class="note">Five-session mean absolute error was <b>{{ usd(f.mae) }}</b> for {{ f.method }} and <b>{{ usd(f.baselineMae) }}</b> for the last close. {% if f.mae >= f.baselineMae %}{{ f.method }} failed to improve on the simpler benchmark.{% else %}{{ f.method }} had smaller errors in this sample.{% endif %} Six historical checks are insufficient to establish predictive value.</p>
+<div class="scroll"><table><thead><tr><th>Specification</th><th>Day 5 median</th><th>95% interval</th><th>Mean absolute error</th></tr></thead>
+<tbody>{% for trial in f.trials %}{% set d=trial.path[-1] %}<tr><td>{{ trial.method }}</td><td>{{ usd(d.median) }}</td><td>{{ usd(d.lower) }} – {{ usd(d.upper) }}</td><td>{{ usd(trial.mae) }}</td></tr>{% endfor %}
+<tr><td>Unchanged price</td><td>{{ usd(f.last) }}</td><td>—</td><td>{{ usd(f.baselineMae) }}</td></tr></tbody></table></div>
+<p class="muted">Simple moving averages · 20 sessions {{ usd(f.sma20) }} · 50 sessions {{ usd(f.sma50) }}. {% if f.failures %}Unstable fits withheld for {{ f.failures|join(', ') }}.{% endif %} The chart below shows {{ f.method }}.</p>
 <div class="grid">
 <div class="plot">
 <small>{{ usd(chart.high) }}</small>
@@ -106,10 +120,10 @@ code{overflow-wrap:anywhere}
 </tbody></table></div></div>
 <details><summary>Walk-forward results and assumptions</summary>
 <p>Each fit uses only data through the origin. The benchmark holds the last close constant. Errors compare the fifth predicted close with the actual close in each non-overlapping window.</p>
-<div class="scroll"><table><thead><tr><th>Origin</th><th>Target</th><th>ARIMA</th><th>Last close</th><th>Actual</th></tr></thead><tbody>
+<div class="scroll"><table><thead><tr><th>Origin</th><th>Target</th><th>{{ f.method }}</th><th>Last close</th><th>Actual</th></tr></thead><tbody>
 {% for fold in f.folds %}<tr><td>{{ fold.through }}</td><td>{{ fold.target }}</td><td>{{ usd(fold.model) }}</td><td>{{ usd(fold.baseline) }}</td><td>{{ usd(fold.actual) }}</td></tr>{% endfor %}
 </tbody></table></div>
-<p>ARIMA uses log prices and zero drift. Median estimates and pointwise intervals assume Gaussian innovations. They omit corporate actions, news, dividends and parameter uncertainty. Unadjusted prices can move mechanically. Do not interpret this as fair value or total return.</p>
+<p>ARIMA uses log prices and zero drift. AR and MA use daily log returns without a constant. Each price interval accounts for correlations among future returns. Median estimates and pointwise intervals assume Gaussian innovations. They omit corporate actions, news, dividends and parameter uncertainty. Unadjusted prices can move mechanically. Do not interpret this as fair value or total return.</p>
 <p class="muted">Price input SHA-256 <code>{{ f.hash }}</code></p>
 </details>
 {% else %}

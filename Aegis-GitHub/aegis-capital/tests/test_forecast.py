@@ -110,3 +110,44 @@ def test_csv_contract():
     ]:
         with pytest.raises(PriceError):
             csv_prices(header + bad)
+
+
+def test_return_models_and_cumulative_intervals():
+    from aegis.forecast import _cumulative_interval
+
+    # A +0.5 MA shock contributes 1.5 times to the two-day sum of returns.
+    half = _cumulative_interval([1, 0.5, 0], 4)
+    np.testing.assert_allclose(
+        half, 1.95996398454 * 2 * np.sqrt([1, 3.25, 5.5]), rtol=1e-8
+    )
+    series = synthetic()
+    run = forecast(series, CUTOFF)
+    assert run["sma20"] == pytest.approx(series.iloc[-20:].mean())
+    assert run["sma50"] == pytest.approx(series.iloc[-50:].mean())
+    assert [trial["method"] for trial in run["trials"]] == [
+        "ARIMA(1,1,0)",
+        "AR(2)",
+        "MA(1)",
+    ]
+    series.iloc[70:] += 1
+    altered = forecast(series, CUTOFF)
+    for test, other in zip(run["trials"], altered["trials"], strict=True):
+        assert test["folds"][0]["model"] == pytest.approx(other["folds"][0]["model"])
+        assert test["baselineMae"] == run["baselineMae"]
+        assert len(test["path"]) == 5 and len(test["folds"]) == 6
+        assert all(0 < x["lower"] < x["median"] < x["upper"] for x in test["path"])
+
+
+def test_isolate_failed_model(monkeypatch):
+    import aegis.forecast as module
+
+    fit = module._fit
+
+    def fail_one(prices, name):
+        if name == "MA(1)":
+            raise PriceError("Unstable")
+        return fit(prices, name)
+
+    monkeypatch.setattr(module, "_fit", fail_one)
+    result = module.forecast(synthetic(), CUTOFF)
+    assert result["failures"] == ["MA(1)"] and len(result["trials"]) == 2

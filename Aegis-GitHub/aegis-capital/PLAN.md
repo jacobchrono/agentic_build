@@ -36,3 +36,11 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 - [x] Build private operating reviews, a daily API and CSV adapter, and the initial ARIMA walk-forward experiment.
 - [ ] Confirm display in a browser with working TradingView connectivity, monitor the loader pin and check Chevron and PepsiCo links manually.
 - [ ] Obtain permitted daily coverage beyond IBM, review corporate actions and evaluate longer untouched samples. Add valuation and downside scenarios before considering recommendations.
+
+## Agent architecture milestones, December 2026
+
+- [x] A0 audit the original pipeline and preserve the 56-issuer data dashboard, add personal feed reader, AR and MA evaluation and filing share counts.
+- [ ] A1 persist immutable evidence, leases, handoffs, budgets and scheduling independently of the offline demo.
+- [ ] A2 connect CIO and specialist agents through the OpenAI Agents SDK. Add independent valuation, challenge, risk and review controls.
+- [ ] A3 privately expose real events, graph, evidence and artifacts via FastAPI. Test recovery and Docker deployment.
+- [ ] A4 run live inference, validate the complete trace and document coverage and remaining gates.

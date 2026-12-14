@@ -12,7 +12,7 @@ from xml.etree import ElementTree
 import duckdb
 import pandas as pd
 
-from .company import profile, trailing
+from .company import cover_shares, profile, trailing
 from .public_sources import ISSUERS, endpoints
 
 SALES = "RevenueFromContractWithCustomerExcludingAssessedTax"
@@ -463,9 +463,8 @@ def build(manifest: Path) -> dict:
             raise ValueError("SEC listed issuer changed: " + symbol)
         payload = json.loads(read(symbol + "-sub"))
         filings = submissions(symbol, payload, cutoff)
-        frame, tags = extract(
-            symbol, json.loads(read(symbol + "-facts")), filings, cutoff
-        )
+        facts = json.loads(read(symbol + "-facts"))
+        frame, tags = extract(symbol, facts, filings, cutoff)
         annual, quarters = periods(frame, symbol, filings)
         latest = quarters[-1]["end"]
         lag = (
@@ -485,6 +484,9 @@ def build(manifest: Path) -> dict:
                 "lag": lag,
                 "profile": profile(symbol, payload, cutoff, ACCESSION),
                 "ttm": trailing(quarters, lag),
+                "coverShares": cover_shares(facts["facts"], quarters[-1])
+                if not lag
+                else None,
                 "filings": sorted(
                     filings.values(), key=lambda f: f["accepted"], reverse=True
                 )[:12],
