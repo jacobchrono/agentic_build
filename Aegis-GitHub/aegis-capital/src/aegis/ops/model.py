@@ -32,7 +32,7 @@ class Config:
     concurrency: int = 1
 
     @classmethod
-    def env(cls):
+    def env(cls, *, dispatch_only=False):
         c = cls(
             os.getenv("AEGIS_PROVIDER", "disabled"),
             os.getenv("AEGIS_MODEL", "none"),
@@ -48,7 +48,7 @@ class Config:
         ):
             raise ValueError("Unknown backend or concurrency")
         if c.provider == "openai" and (
-            not os.getenv("OPENAI_API_KEY")
+            (not dispatch_only and not os.getenv("OPENAI_API_KEY"))
             or os.getenv("AEGIS_ALLOW_SPEND") != "YES"
             or min(c.run_limit, c.month_limit, c.input_rate, c.output_rate) <= 0
         ):

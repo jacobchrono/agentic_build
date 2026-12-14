@@ -21,11 +21,11 @@ services:
     <<: *base
     profiles: [inference]
     command: ["worker"]
-    environment: &runtime [AEGIS_PROVIDER,AEGIS_MODEL,OPENAI_API_KEY,AEGIS_ALLOW_SPEND,AEGIS_RUN_LIMIT,AEGIS_MONTH_LIMIT,AEGIS_INPUT_RATE,AEGIS_OUTPUT_RATE,AEGIS_CONCURRENCY]
+    environment: [AEGIS_PROVIDER,AEGIS_MODEL,OPENAI_API_KEY,AEGIS_ALLOW_SPEND,AEGIS_RUN_LIMIT,AEGIS_MONTH_LIMIT,AEGIS_INPUT_RATE,AEGIS_OUTPUT_RATE,AEGIS_CONCURRENCY]
   scheduler:
     <<: *base
     profiles: [scheduled]
     command: ["schedule","IBM","--watch-sec"]
-    environment: *runtime
+    environment: [AEGIS_PROVIDER,AEGIS_MODEL,AEGIS_ALLOW_SPEND,AEGIS_RUN_LIMIT,AEGIS_MONTH_LIMIT,AEGIS_INPUT_RATE,AEGIS_OUTPUT_RATE]
 volumes:
   state:

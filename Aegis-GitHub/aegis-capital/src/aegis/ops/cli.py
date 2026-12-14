@@ -117,7 +117,7 @@ def main():
     else:
         from .model import Config
 
-        cfg = Config.env()
+        cfg = Config.env(dispatch_only=args.command in {"submit", "schedule"})
         if cfg.provider == "disabled" or cfg.model == "none":
             p.error("Configure an explicit model and provider")
         if args.command == "worker":

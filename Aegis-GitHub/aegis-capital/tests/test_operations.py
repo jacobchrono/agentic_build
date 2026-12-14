@@ -46,3 +46,20 @@ def test_lease_fencing_retry_and_budget(tmp_path):
             db.reserve(current, 10, 9)
         db.fail(current, "bad input", True)
     assert db.detail(key)["state"] == "failed"
+
+
+def test_dispatch_has_no_model_credentials(monkeypatch):
+    from aegis.ops.model import SDK, Config
+
+    monkeypatch.setenv("AEGIS_PROVIDER", "openai")
+    monkeypatch.setenv("AEGIS_MODEL", "test-only")
+    monkeypatch.setenv("AEGIS_ALLOW_SPEND", "YES")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    for name in ("INPUT_RATE", "OUTPUT_RATE", "RUN_LIMIT", "MONTH_LIMIT"):
+        monkeypatch.setenv("AEGIS_" + name, "1")
+    dispatch = Config.env(dispatch_only=True)
+    assert dispatch.run_limit == 1
+    with pytest.raises(PermissionError):
+        SDK(dispatch)
+    with pytest.raises(PermissionError):
+        Config.env()
