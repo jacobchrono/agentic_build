@@ -41,6 +41,6 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 
 - [x] A0 audit the original pipeline and preserve the 56-issuer data dashboard, add personal feed reader, AR and MA evaluation and filing share counts.
 - [x] A1 persist immutable evidence, leases, handoffs and budgets independently of the offline demo.
-- [ ] A2 connect CIO and specialist agents through the OpenAI Agents SDK. Add independent valuation, challenge, risk and review controls.
+- [x] A2 connect CIO and specialist agents through the OpenAI Agents SDK. Add independent valuation, challenge, risk and review controls.
 - [ ] A3 schedule jobs and privately expose real events, graph, evidence and artifacts via FastAPI. Test recovery and Docker deployment.
 - [ ] A4 run live inference, validate the complete trace and document coverage and remaining gates.

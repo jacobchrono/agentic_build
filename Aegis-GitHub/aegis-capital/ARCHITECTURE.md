@@ -9,3 +9,9 @@ The private research command reads a reviewed snapshot, checks authorized prices
 ## Durable state
 
 SQLite WAL lives on a single persistent local disk. BEGIN IMMEDIATE serializes short queue claims and budget checks. Model calls run outside transactions. Task IDs, attempt tokens and expiring leases prevent late workers from committing. Task results and child handoffs commit together. A failed model call with uncertain billing retains the reservation. Budgets count microdollars against the run and UTC calendar month. Events contain observable results and receipts only.
+
+## Research committee
+
+Each SDK call creates a role-specific Agent and invokes Runner with structured Pydantic output, one turn and tracing disabled. Analyst tool selection uses a constrained model output. The runtime validates it against that role's permissions before calling a read-only SDK FunctionTool. Roles with one permitted evidence view receive that view directly. Structured outputs pass through a durable handoff queue. The CIO chooses the specialist and the revision delegate. Policy requires a challenge and revision before risk, audit and compliance reviews. Deterministic blocks override model stances. The reporter rechecks evidence hashes before generating a private structured artifact. This is a bounded workflow, not an unconstrained trading agent.
+
+Real input data and model opinions remain separate. Model reasoning is not recorded. Observable prompts, validated outputs, tools, dependencies, errors, timing, receipts and vetoes are inspectable. The runtime has no publishing or execution tool.
