@@ -252,14 +252,21 @@ def review_issues(artifact, packet):
     """No self-authored numbers in opinion fields. Surface raw replies only in trace."""
     issues = list(artifact.get("vetoes", []))
     if not artifact.get("reviews"):
-        return issues
+        return issues + ["Missing review record"]
     issues.extend(vetoes(packet))
     metrics = artifact["metrics"]
     if metrics.get("valuation") != valuation(packet) or artifact.get(
         "evidence"
     ) != digest(packet):
         issues.append("Metric or source discrepancy")
-    text_fields = ("conclusion", "thesis", "invalidation", "reason")
+    text_fields = (
+        "conclusion",
+        "thesis",
+        "invalidation",
+        "reason",
+        "rationale",
+        "question",
+    )
     for stage, row in artifact["reviews"].items():
         if any(re.search(r"[0-9%$]", row.get(key, "")) for key in text_fields):
             issues.append(f"Unverified numerical claim in {stage}")

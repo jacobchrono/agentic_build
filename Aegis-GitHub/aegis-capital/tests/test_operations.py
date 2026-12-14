@@ -24,8 +24,10 @@ def test_atomic_budget_handoff_and_review(tmp_path):
     other.finish(end, {}, artifact={"vetoes": []})
     with pytest.raises(PermissionError):
         db.approve(run, "different", "test")
-    db.approve(run, digest({"vetoes": []}), "test")
-    assert db.detail(run)["state"] == "reviewed"
+    # Even the correct digest must not qualify an artifact with no committee record.
+    with pytest.raises(PermissionError):
+        db.approve(run, digest({"vetoes": []}), "test")
+    assert db.detail(run)["state"] == "draft"
 
 
 def test_lease_fencing_retry_and_budget(tmp_path):

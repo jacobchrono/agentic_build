@@ -135,3 +135,62 @@ def test_numerical_claims_cannot_pass():
         "metrics": {"valuation": valuation(p)},
     }
     assert "Unverified numerical claim in analysis" in review_issues(a, p)
+
+
+def test_review_requires_accounted_trace_and_exact_hash(tmp_path, monkeypatch):
+    """Synthetic SDK responses and synthetic rates. Isolated test database only."""
+    from types import SimpleNamespace
+
+    from agents import Runner
+
+    from aegis.ops import evidence
+    from aegis.ops.model import SDK
+    from aegis.ops.verification import verify
+
+    db = Store(tmp_path / "synthetic.db")
+    p = packet("IBM")
+    p["price"] = {"date": "2026-12-11", "close": 100, "drawdown_pct": -5}
+    monkeypatch.setattr(
+        evidence,
+        "datetime",
+        type(
+            "Clock",
+            (),
+            {"now": staticmethod(lambda tz: datetime(2026, 12, 13, tzinfo=tz))},
+        ),
+    )
+    cfg = Config(provider="local", model="synthetic")
+    key = db.submit(p, "weekly", "local", "synthetic", 0)
+
+    async def stub(agent, payload, **kwargs):
+        schema = agent.output_type
+        if schema is Control:
+            output = Control(decision="pass", reason="Synthetic test")
+        elif schema is Assessment:
+            output = Assessment(follow_up="proceed", rationale="Test", question="Test")
+        else:
+            output = await Scripted().ask(None, None, "", {}, schema)
+        return SimpleNamespace(
+            context_wrapper=SimpleNamespace(
+                usage=SimpleNamespace(input_tokens=1, output_tokens=1)
+            ),
+            final_output_as=lambda *args, **kw: output,
+        )
+
+    monkeypatch.setattr(Runner, "run", stub)
+    asyncio.run(worker(db, SDK(cfg), once=True))
+    trace = db.detail(key)
+    assert trace["state"] == "draft"
+    proof = verify(trace)
+    assert proof["tasks"] == 14 and not proof["review_issues"]
+    with pytest.raises(PermissionError):
+        db.approve(key, "wrong", "tester")
+    original = trace["artifact_hash"]
+    tool = next(e for e in trace["events"] if e["type"] == "tool_result")
+    tool["detail"]["value"] = {}
+    with pytest.raises(ValueError, match="Tool mismatch"):
+        verify(trace)
+    db.approve(key, original, "tester")
+    assert db.detail(key)["state"] == "reviewed"
+    with pytest.raises(PermissionError):
+        db.approve(key, original, "tester")

@@ -46,3 +46,4 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 - [ ] A4 run live inference, validate the complete trace and document coverage and remaining gates.
 - [x] Add private SEC candidate capture and replay with accounting checks and explicit exclusions. Accept authorized constituent files.
 - [ ] Verify membership vintages and ticker mappings against a permitted index roster. Reconcile six excluded issuer histories and review each additional issuer before enabling valuations.
+- [x] Reconcile financial tool outputs, model receipts and delegated tasks against sealed draft hashes. Reject incomplete records at approval.

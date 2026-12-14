@@ -78,6 +78,7 @@ def main():
     c.add_argument("--once", action="store_true")
     sub.add_parser("history")
     sub.add_parser("trace").add_argument("run")
+    sub.add_parser("verify").add_argument("run")
     a = sub.add_parser("approve")
     a.add_argument("run")
     a.add_argument("sha256")
@@ -99,6 +100,10 @@ def main():
         )
     elif args.command == "trace":
         print(json.dumps(db.detail(args.run), indent=2))
+    elif args.command == "verify":
+        from .verification import verify
+
+        print(json.dumps(verify(db.detail(args.run)), indent=2))
     elif args.command == "history":
         print(json.dumps(db.history(), indent=2))
     elif args.command == "approve":
