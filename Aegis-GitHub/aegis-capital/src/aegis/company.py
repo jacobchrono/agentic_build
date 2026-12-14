@@ -77,36 +77,7 @@ def profile(symbol, payload, cutoff, accession):
         re.fullmatch(r"[a-zA-Z0-9,. &()'-]{1,150}", s) for s in (location, description)
     ):
         raise ValueError(f"Unexpected business profile for {symbol}")
-    reports = []
-    recent = payload["filings"]["recent"]
-    for i, form in enumerate(recent["form"]):
-        if form not in ("8-K", "8-K/A"):
-            continue
-        stamp = datetime.fromisoformat(recent["acceptanceDateTime"][i])
-        if stamp.tzinfo is None:
-            raise ValueError("Missing current report timezone")
-        if stamp > cutoff:
-            continue
-        filed = date.fromisoformat(recent["filingDate"][i])
-        number = recent["accessionNumber"][i]
-        codes = recent["items"][i].split(",") if recent["items"][i] else []
-        if not accession.fullmatch(number) or not all(
-            re.fullmatch(r"[0-9]+\.[0-9]{2}", k) for k in codes
-        ):
-            raise ValueError("Invalid current report")
-        reports.append(
-            {
-                "id": number,
-                "form": form,
-                "filed": filed.isoformat(),
-                "accepted": stamp.astimezone(UTC).isoformat(),
-                "items": codes,
-            }
-        )
-        if len(reports) == 8:
-            break
-    if len({r["id"] for r in reports}) != len(reports):
-        raise ValueError("Duplicate current reports")
+    reports = current_reports(payload, cutoff, accession)
     return {
         "website": "https://" + DOMAINS[symbol] + "/",
         "location": location,
@@ -191,3 +162,37 @@ def cover_shares(facts: dict, quarter: dict):
         "date": date.fromisoformat(row["end"]).isoformat(),
         "id": row["accn"],
     }
+
+
+def current_reports(payload, cutoff, accession):
+    reports = []
+    recent = payload["filings"]["recent"]
+    for i, form in enumerate(recent["form"]):
+        if form not in ("8-K", "8-K/A"):
+            continue
+        stamp = datetime.fromisoformat(recent["acceptanceDateTime"][i])
+        if stamp.tzinfo is None:
+            raise ValueError("Missing current report timezone")
+        if stamp > cutoff:
+            continue
+        filed = date.fromisoformat(recent["filingDate"][i])
+        number = recent["accessionNumber"][i]
+        codes = recent["items"][i].split(",") if recent["items"][i] else []
+        if not accession.fullmatch(number) or not all(
+            re.fullmatch(r"[0-9]+\.[0-9]{2}", k) for k in codes
+        ):
+            raise ValueError("Invalid current report")
+        reports.append(
+            {
+                "id": number,
+                "form": form,
+                "filed": filed.isoformat(),
+                "accepted": stamp.astimezone(UTC).isoformat(),
+                "items": codes,
+            }
+        )
+        if len(reports) == 8:
+            break
+    if len({r["id"] for r in reports}) != len(reports):
+        raise ValueError("Duplicate current reports")
+    return reports

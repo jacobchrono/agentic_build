@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from ..public_sources import ISSUERS
+from .coverage import available, build
 from .evidence import packet, price_evidence
 from .store import Store
 
@@ -58,14 +59,21 @@ def main():
     os.umask(0o077)
     p = argparse.ArgumentParser(prog="aegis-ops")
     sub = p.add_subparsers(dest="command", required=True)
+    coverage = sub.add_parser("coverage")
+    coverage.add_argument(
+        "--roster", type=Path, help="Authorized single-column symbol CSV"
+    )
+    coverage.add_argument(
+        "--online", action="store_true", help="Refresh public SEC data"
+    )
     s = sub.add_parser("submit")
-    s.add_argument("symbol", choices=sorted(ISSUERS))
+    s.add_argument("symbol", choices=sorted(set(ISSUERS) | available()))
     s.add_argument("--kind", choices=["daily", "weekly", "quarterly"], default="weekly")
     s.add_argument("--prices", help="daily, demo (IBM), or authorized CSV path")
     sub.add_parser("worker")
     sub.add_parser("serve")
     c = sub.add_parser("schedule")
-    c.add_argument("symbols", nargs="+", choices=sorted(ISSUERS))
+    c.add_argument("symbols", nargs="+", choices=sorted(set(ISSUERS) | available()))
     c.add_argument("--watch-sec", action="store_true")
     c.add_argument("--once", action="store_true")
     sub.add_parser("history")
@@ -74,6 +82,9 @@ def main():
     a.add_argument("run")
     a.add_argument("sha256")
     args = p.parse_args()
+    if args.command == "coverage":
+        print(json.dumps(build(args.roster, args.online), indent=2))
+        return
     db = database()
     if args.command == "serve":
         import uvicorn

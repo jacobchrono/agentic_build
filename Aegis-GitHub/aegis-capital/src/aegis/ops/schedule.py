@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime
 
 from ..public_data import ACCESSION
-from ..public_sources import ISSUERS, endpoints, request
+from ..public_sources import ISSUERS, request
 from .evidence import packet
 
 
@@ -20,8 +20,8 @@ def periodic(now):
         yield "quarterly", now.strftime("%Y-%m")
 
 
-def filings(symbol, raw, now):
-    if raw["cik"] != ISSUERS[symbol][0] or symbol not in raw["tickers"]:
+def filings(symbol, raw, now, *, cik=None):
+    if raw["cik"] != (cik or ISSUERS[symbol][0]) or symbol not in raw["tickers"]:
         raise ValueError("SEC identity mismatch")
     recent = raw["filings"]["recent"]
     result = {}
@@ -87,6 +87,6 @@ def tick(db, cfg, symbols, now, watch=False):
                 )
             )
         if watch:
-            raw = json.loads(request(endpoints(now.year)[symbol + "-sub"]))
-            queued.extend(changed(db, cfg, p, filings(symbol, raw, now)))
+            raw = json.loads(request(p["sources"][symbol + "-sub"]["url"]))
+            queued.extend(changed(db, cfg, p, filings(symbol, raw, now, cik=p["cik"])))
     return queued

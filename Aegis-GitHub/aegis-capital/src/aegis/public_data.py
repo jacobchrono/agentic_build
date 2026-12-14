@@ -70,6 +70,11 @@ TOTAL_REVENUE = {
     "BA",
     "APD",
     "EOG",
+    "ACN",
+    "UBER",
+    "SYK",
+    "BKNG",
+    "MA",
 }
 REVENUE_TRANSITIONS = {"GOOGL", "NVDA", "CMCSA", "PFE", "AMGN", "UNP", "RTX"}
 PRODUCTIVE_ASSETS = {"AMZN", "NVDA", "CVX", "PEP", "HD", "QCOM", "T", "LMT", "SHW", "F"}
@@ -112,8 +117,11 @@ def treasury(body, year, cutoff):
     return records
 
 
-def submissions(symbol, payload, cutoff):
-    if payload["cik"] != ISSUERS[symbol][0] or symbol not in payload["tickers"]:
+def submissions(symbol, payload, cutoff, *, cik=None):
+    if (
+        payload["cik"] != (cik or ISSUERS[symbol][0])
+        or symbol not in payload["tickers"]
+    ):
         raise ValueError("Security mapping mismatch")
     r = payload["filings"]["recent"]
     result = {}
@@ -138,9 +146,9 @@ def submissions(symbol, payload, cutoff):
     return result
 
 
-def extract(symbol, payload, filings, cutoff):
+def extract(symbol, payload, filings, cutoff, *, cik=None):
     """Group by original accession. Exclude comparative prior periods in later filings."""
-    if int(payload["cik"]) != int(ISSUERS[symbol][0]):
+    if int(payload["cik"]) != int(cik or ISSUERS[symbol][0]):
         raise ValueError("Company Facts CIK mismatch")
     tags = FLOWS | STOCKS
     if symbol in PRODUCTIVE_ASSETS:
@@ -149,18 +157,36 @@ def extract(symbol, payload, filings, cutoff):
         tags["sales"] = "RevenuesNetOfInterestExpense"
     if symbol in TOTAL_REVENUE:
         tags["sales"] = "Revenues"
+    if symbol == "TJX":
+        tags["sales"] = "RevenueFromContractWithCustomerIncludingAssessedTax"
     if symbol in REVENUE_TRANSITIONS:
         tags["salesAlt"] = SALES if tags["sales"] == "Revenues" else "Revenues"
-    if symbol in {"TSLA", "F", "DE", "GM", "LIN"}:
+    if symbol in {
+        "TSLA",
+        "F",
+        "DE",
+        "GM",
+        "LIN",
+        "ACN",
+        "UBER",
+        "LRCX",
+        "MU",
+        "SNPS",
+        "TMO",
+    }:
         tags["redeemable"] = "RedeemableNoncontrollingInterestEquityCarryingAmount"
         tags["temporaryParent"] = "TemporaryEquityCarryingAmountAttributableToParent"
+    if symbol == "MU":
+        tags["redeemable"] = (
+            "RedeemableNoncontrollingInterestEquityPreferredCarryingAmount"
+        )
     if symbol == "RTX":
         tags["temporaryTotal"] = (
             "TemporaryEquityCarryingAmountIncludingPortionAttributableToNoncontrollingInterests"
         )
-    if symbol in {"CAT", "F"}:
+    if symbol in {"CAT", "F", "BKNG"}:
         tags["profit"] = "NetIncomeLossAvailableToCommonStockholdersBasic"
-    if symbol == "TGT":
+    if symbol in {"TGT", "TMO"}:
         tags["profitAlt"] = "NetIncomeLossAvailableToCommonStockholdersBasic"
     stocks = tags.keys() - FLOWS.keys() - {"salesAlt", "profitAlt"}
     durations = (
@@ -298,7 +324,7 @@ def periods(frame, symbol, filings):
         point = values("point")
         fp = first.fp
         flow = values("ytd" if fp != "Q1" else "quarter")
-        common = symbol in {"CAT", "F"} or (
+        common = symbol in {"CAT", "F", "BKNG"} or (
             "profit" not in flow and "profitAlt" in flow
         )
         if "profitAlt" in flow:

@@ -44,3 +44,5 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 - [x] A2 connect CIO and specialist agents through the OpenAI Agents SDK. Add independent valuation, challenge, risk and review controls.
 - [x] A3 schedule jobs and privately expose real events, graph, evidence and artifacts via FastAPI. Test recovery and Docker deployment.
 - [ ] A4 run live inference, validate the complete trace and document coverage and remaining gates.
+- [x] Add private SEC candidate capture and replay with accounting checks and explicit exclusions. Accept authorized constituent files.
+- [ ] Verify membership vintages and ticker mappings against a permitted index roster. Reconcile six excluded issuer histories and review each additional issuer before enabling valuations.

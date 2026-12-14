@@ -16,11 +16,21 @@ SNAPSHOT = Path(__file__).resolve().parents[5] / "docs/snapshot.json"
 
 def packet(symbol, snapshot=SNAPSHOT, price=None):
     raw = json.loads(snapshot.read_bytes())
-    issuer = next(c for c in raw["issuers"] if c["symbol"] == symbol)
+    allow = endpoints(int(raw["asOf"][:4]))
+    private = symbol not in ISSUERS
+    if private:
+        from .coverage import load, urls
+
+        issuer, refs, stamp = load(symbol)
+        raw["sources"].update(refs)
+        raw["asOf"] = stamp
+        allow.update(urls(symbol, issuer["cik"]))
+    else:
+        issuer = next(c for c in raw["issuers"] if c["symbol"] == symbol)
     q = issuer["quarterly"][-1]
-    if issuer["cik"] != ISSUERS[symbol][0] or issuer["ttm"] != trailing(
-        issuer["quarterly"], issuer["lag"]
-    ):
+    if (not private and issuer["cik"] != ISSUERS[symbol][0]) or issuer[
+        "ttm"
+    ] != trailing(issuer["quarterly"], issuer["lag"]):
         raise ValueError("Mapping or trailing totals changed")
     recent = issuer["quarterly"][-8:]
     for row in recent:
@@ -33,8 +43,7 @@ def packet(symbol, snapshot=SNAPSHOT, price=None):
         if "fcf" in row and row["fcf"] != row["ocf"] - row["capex"]:
             raise ValueError("FCF reconciliation failed")
     curve = raw["rates"][-1]
-    allow = endpoints(int(raw["asOf"][:4]))
-    sources = {}
+    sources = {"listing": refs["listing"]} if private else {}
     for name in [symbol + "-sub", symbol + "-facts", curve[0][:4]]:
         ref = raw["sources"][name]
         if ref["url"] != allow[name] or not re.fullmatch("[0-9a-f]{64}", ref["sha256"]):
@@ -62,6 +71,7 @@ def packet(symbol, snapshot=SNAPSHOT, price=None):
     return {
         "symbol": symbol,
         "cik": issuer["cik"],
+        **({"experimental": True} if private else {}),
         "as_of": raw["asOf"],
         "sources": sources,
         "sector": issuer["sector"],
@@ -80,7 +90,14 @@ def valuation(p):
     cash = p["ttm"].get("fcf")
     price = p["price"]
     shares = p["shares"]
-    if not price or not shares or not cash or cash < 0 or p["symbol"] == "JPM":
+    if (
+        not price
+        or not shares
+        or not cash
+        or cash < 0
+        or p["symbol"] == "JPM"
+        or p.get("experimental")
+    ):
         return {"available": False}
     per_share = cash / shares["value"]
     hurdle = p["ten_year"] + 2
@@ -98,6 +115,8 @@ def valuation(p):
 def vetoes(p, now=None):
     date = (now or datetime.now(UTC)).date()
     blocks = []
+    if p.get("experimental"):
+        blocks.append("Private coverage pending issuer review")
     if p.get("trigger") and p["trigger"]["accepted"] > p["as_of"]:
         blocks.append("New filing awaiting reconciliation")
 
