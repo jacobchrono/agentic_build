@@ -2,6 +2,10 @@
 
 Run commands from Aegis-GitHub/aegis-capital with Python 3.12. See [OPERATIONS.md](OPERATIONS.md) for local inference, private trace download, replay, controls and deployment. The static dashboard, deterministic demo and private model runtime are separate. No agent service runs on Pages.
 
+## Development workflow
+
+[AGENTS.md](AGENTS.md) now defines the sprint format, resource limits, authorization rules and two-attempt blocker policy. This documentation update changes no runtime behavior. Verification covers the Markdown changes and local link targets. The offline application suite was skipped because only instructions and handoff text changed.
+
 ## Verified
 
 - The public Overview shows issuer bonds by maturity and fixed coupon for 55 companies, and separately labeled asset-backed note groups for Tesla. The Treasury page compares two dates with grouped bars across 11 maturities. The historical chart and statement snapshot are unchanged. See the [bond methodology](METHODOLOGY.md#company-bond-sample) for coverage and refresh instructions.
