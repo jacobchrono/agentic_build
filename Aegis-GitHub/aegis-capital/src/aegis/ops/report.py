@@ -71,6 +71,25 @@ def printable(trace):
         row = task["result"]
         source = row.get("source", "committee handoffs")
         lines.append(f"{task['agent']} / {stage}    [{source}]")
+        if a["version"] == "committee-4":
+            flagged = stage in a["research"]["flags"]
+            if row.get("disagrees_with") and not flagged:
+                lines.append("Disagrees with   " + ", ".join(row["disagrees_with"]))
+            if flagged:
+                lines.append("Unsupported entry withheld. Review the private trace.")
+                continue
+            ref = row.get("citation")
+            if ref:
+                lines.append(
+                    f"{ref['kind'].title()}   {ref['evidence_id']} = {ref['value']}"
+                )
+            if "interpretation" in row:
+                lines.append("Interpretation   " + row["interpretation"])
+            if stage == "revision":
+                lines.append("Change   " + " ".join(row["changed"].split()))
+                lines.append(
+                    "Justification   " + " ".join(row["justification"].split())
+                )
         if "decision" in row:
             lines.append("Control outcome   " + row["decision"])
         if f"Unverified numerical claim in {stage}" in issues or (

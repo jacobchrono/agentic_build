@@ -35,11 +35,36 @@ uv run aegis-ops worker
 
 The demo price option explicitly contacts Alpha Vantage for the IBM example. Omit --prices for a snapshot-only run with a valuation block. For authorized local research, --prices also accepts a CSV path or daily with ALPHAVANTAGE_API_KEY. See [RESEARCH.md](RESEARCH.md). In another terminal run `uv run aegis-ops history`, `uv run aegis-ops trace RUN_ID` or `uv run aegis-ops serve` with AEGIS_OPS_TOKEN set. The original synthetic `uv run aegis demo --offline` is independent of these commands and does not call an LLM.
 
+## Independent research and review
+
+New runs use committee-4. Reproduce the offline evaluation with `uv run --offline pytest -q tests/test_committee.py -k contradictory_committee`. The test replaces the SDK runner, uses the existing IBM snapshot with a synthetic price fixture, and writes to a temporary database. It contrasts positive trailing growth with short-term liquidity pressure. A deliberately incorrect numerical claim must prevent sign-off even when every model reviewer votes to pass.
+
+Read the private trace under `artifact.research` for flags by stage, disagreements and the revision record. Each citation names a field in the run's tool results. For example, `liquidity.current_ratio` is calculated and `liquidity.cash_usd` is observed. The snapshot and tool hashes identify their exact versions. Verify numeric values there. Free text is unverified interpretation. A stress input is an assumption. A stress output is a calculation conditional on that assumption.
+
+Challenge sees only the mandate, company and its own independently retrieved evidence. Qualifying downside examples are a current ratio below unity, debt above cash, a negative drawdown or an illustrative stress value below the reference price. These checks identify questions for review. They do not establish insolvency, predict losses or set portfolio limits. Missing independent counterevidence blocks sign-off. All roles share a frozen packet, so separate tools do not imply separate upstream sources.
+
+A revision must add a previously uncited field and explain the change. Acknowledging an error does not erase the original flag. Correct the input or process and rerun for a new review. Exact value and category matching cannot prove that prose follows from a citation. Repetition checks normalize case, spacing and punctuation. Paraphrases, indirect claims and some numbers written in words can escape detection. A human must read the complete record.
+
+### Worker configuration
+
+Use the same configuration on all workers. The first planning task records the policy. A conflicting policy on resume fails closed. Finish active older runs with their original worker before upgrading. Completed committee-1 through committee-3 traces retain their existing verification paths.
+
+| Environment variable | Default | Effect |
+| --- | --- | --- |
+| `AEGIS_ROLE_MODELS` | `{}` | JSON map of case-sensitive role names to model IDs. Unlisted roles use `AEGIS_MODEL`. |
+| `AEGIS_MAX_TASKS` | 16 | Total tasks, including optional evidence and follow-up. The mandatory route needs 14. |
+| `AEGIS_MAX_TOOLS` | 12 | Tool invocations including retries. The mandatory route needs 10. |
+| `AEGIS_MAX_TOKENS` | 64000 | Total SDK input and output tokens. Pending calls hold their conservative reservation. |
+| `AEGIS_MAX_SECONDS` | 3600 | Wall time from submission, including queue wait. |
+| `AEGIS_MAX_REVISIONS` | 1 | The mandate permits one rebuttal. Zero prevents completion and cannot skip the gate. |
+
+For example, `export AEGIS_ROLE_MODELS='{"Challenge":"critic-local","Audit":"audit-local"}'` selects two illustrative IDs on the configured provider. Confirm that the same endpoint serves those IDs. The local endpoint remains loopback only. A single-model server can ignore model names. Inspect the serving configuration before claiming model diversity. For authorized hosted use, configure rates conservatively for the most expensive assigned input and output tokens. Role selection never changes provider or grants spending permission.
+
 ## Hosted inference and automation
 
 Hosted OpenAI access needs a separate, approved API account. Never substitute a market-data key. Verify model support for structured Chat Completions, temperature zero and the token limit. Set AEGIS_PROVIDER=openai and AEGIS_MODEL explicitly. Inject OPENAI_API_KEY via a runtime secret manager. Only after authorization set AEGIS_ALLOW_SPEND=YES, positive AEGIS_INPUT_RATE and AEGIS_OUTPUT_RATE in **whole micro-USD per token** rounded up for the model, plus AEGIS_RUN_LIMIT and AEGIS_MONTH_LIMIT in whole micro-USD. One US dollar equals one million micro-USD. Rates are operator estimates. Validate pricing and set a separate provider-side ceiling. No hosted price attachment is allowed.
 
-The engine reserves a conservative byte bound for the prompt and schema plus framing and 180 output tokens before each call. It settles from SDK usage. Unknown receipts retain the reservation. The UTC calendar month tracks all runs in one state database. Never split workers across separate databases to enforce a common cap. Set the same AEGIS_CONCURRENCY (1 through 8, default 1) on all workers. Unset paid configuration after testing.
+The engine reserves a conservative byte bound for the prompt and schema plus framing and up to 320 output tokens for cited answers or 180 for routing decisions before each call. It settles from SDK usage. Unknown receipts retain the reservation. The UTC calendar month tracks all runs in one state database. Never split workers across separate databases to enforce a common cap. Set the same AEGIS_CONCURRENCY (1 through 8, default 1) on all workers. Unset paid configuration after testing.
 
 Start only authorized services. `docker compose --profile inference up -d worker` runs a worker. `docker compose run --rm worker submit IBM --kind weekly` creates a job. The scheduled profile starts the optional IBM-only scheduler with SEC polling. Override its command to select a reviewed universe. Locally use `uv run aegis-ops schedule IBM MSFT --watch-sec --once` to poll once, or omit --once to check every 15 minutes. A poll may enqueue billable work when hosted workers are running. Schedules are UTC, use the current reviewed snapshot without a price and make no holiday adjustment. See [ARCHITECTURE.md](ARCHITECTURE.md). A new filing prompts review of the accession and available evidence. Refresh and reconcile the financial snapshot manually before drawing conclusions. No provider supplies automatic earnings timestamps here.
 

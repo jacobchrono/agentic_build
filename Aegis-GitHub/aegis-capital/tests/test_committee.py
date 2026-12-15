@@ -24,22 +24,44 @@ class Scripted:
     cfg = Config(provider="mock", model="offline-test")
 
     async def ask(self, db, t, instruction, context, schema):
+        citation = (context.get("citations") or [None])[0]
         if schema == Plan:
             return Plan(specialist="News", question="Test plan")
         if schema == Assessment:
-            return Assessment(follow_up="Data", rationale="Test gap", question="Verify")
+            return Assessment(
+                citation=citation,
+                follow_up="Data",
+                rationale="Test gap",
+                question="Verify",
+            )
         if schema == Revision:
             return Revision(delegate="Quant", question="Test revision")
-        if schema.__name__ == "AnalystNote":
-            return schema(conclusion="Mock", request_evidence="none")
-        if schema == Finding:
-            return Finding(conclusion="Test observation")
+        if issubclass(schema, Finding):
+            fields = {}
+            if "request_evidence" in schema.model_fields:
+                fields["request_evidence"] = "none"
+            if "changed" in schema.model_fields:
+                fields.update(
+                    changed="Reduced conviction",
+                    justification="Sensitivity warrants caution",
+                )
+            return schema(
+                citation=citation,
+                conclusion="Review by " + t["agent"] + " " + t.get("stage", ""),
+                interpretation="opinion",
+                disagrees_with=[],
+                **fields,
+            )
         if schema == Control:
             return Control(
-                decision="veto" if t["agent"] == "Risk" else "pass", reason="Test gate"
+                citation=citation,
+                decision="veto" if t["agent"] == "Risk" else "pass",
+                reason="Test gate",
             )
         if schema == Decision:
-            return Decision(stance="positive", thesis="Test", invalidation="Test")
+            return Decision(
+                citation=citation, stance="positive", thesis="Test", invalidation="Test"
+            )
         return schema(tool=schema.model_json_schema()["properties"]["tool"]["enum"][0])
 
 
@@ -137,7 +159,7 @@ def test_numerical_claims_cannot_pass():
     assert "Unverified numerical claim in analysis" in review_issues(a, p)
 
 
-def test_review_requires_accounted_trace_and_exact_hash(tmp_path, monkeypatch):
+def offline_run(tmp_path, monkeypatch, *, scenario=None, policy=None, expired=False):
     """Synthetic SDK responses and synthetic rates. Isolated test database only."""
     from types import SimpleNamespace
 
@@ -145,7 +167,6 @@ def test_review_requires_accounted_trace_and_exact_hash(tmp_path, monkeypatch):
 
     from aegis.ops import evidence
     from aegis.ops.model import SDK
-    from aegis.ops.verification import verify
 
     db = Store(tmp_path / "synthetic.db")
     p = packet("IBM")
@@ -165,17 +186,37 @@ def test_review_requires_accounted_trace_and_exact_hash(tmp_path, monkeypatch):
             {"now": staticmethod(lambda tz: datetime(2026, 12, 13, tzinfo=tz))},
         ),
     )
-    cfg = Config(provider="local", model="synthetic")
+    from aegis.ops.model import Policy
+
+    cfg = Config(provider="local", model="synthetic", policy=policy or Policy())
     key = db.submit(p, "weekly", "local", "synthetic", 0)
 
+    if expired:
+        with db.transaction() as con:
+            con.execute("UPDATE runs SET created=0 WHERE id=?", (key,))
+
     async def stub(agent, payload, **kwargs):
+        assert agent.model.model == cfg.policy.role_models.get(agent.name, cfg.model)
         schema = agent.output_type
+        context = json.loads(payload)
+        citation = (context.get("citations") or [None])[0]
         if schema is Control:
-            output = Control(decision="pass", reason="Synthetic test")
+            output = Control(
+                citation=citation, decision="pass", reason="Synthetic test"
+            )
         elif schema is Assessment:
-            output = Assessment(follow_up="proceed", rationale="Test", question="Test")
+            output = Assessment(
+                citation=citation,
+                follow_up="proceed",
+                rationale="Test",
+                question="Test",
+            )
         else:
-            output = await Scripted().ask(None, None, "", {}, schema)
+            output = await Scripted().ask(
+                None, {"agent": agent.name}, "", context, schema
+            )
+        if scenario:
+            output = scenario(agent.name, context, output)
         return SimpleNamespace(
             context_wrapper=SimpleNamespace(
                 usage=SimpleNamespace(input_tokens=1, output_tokens=1)
@@ -185,7 +226,14 @@ def test_review_requires_accounted_trace_and_exact_hash(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Runner, "run", stub)
     asyncio.run(worker(db, SDK(cfg), once=True))
-    trace = db.detail(key)
+    return db, db.detail(key)
+
+
+def test_review_requires_accounted_trace_and_exact_hash(tmp_path, monkeypatch):
+    from aegis.ops.verification import verify
+
+    db, trace = offline_run(tmp_path, monkeypatch)
+    key = trace["id"]
     assert trace["state"] == "draft"
     from aegis.ops.report import printable
 
@@ -204,3 +252,202 @@ def test_review_requires_accounted_trace_and_exact_hash(tmp_path, monkeypatch):
     assert db.detail(key)["state"] == "reviewed"
     with pytest.raises(PermissionError):
         db.approve(key, original, "tester")
+
+
+@pytest.mark.parametrize("repeat", [False, True])
+def test_contradictory_committee(tmp_path, monkeypatch, repeat):
+    """Positive trailing growth competes with weak liquidity and a fabricated margin."""
+    from aegis.ops.claims import Rebuttal
+    from aegis.ops.model import Config
+    from aegis.ops.report import printable
+    from aegis.ops.verification import verify
+
+    monkeypatch.setenv("AEGIS_PROVIDER", "local")
+    monkeypatch.setenv(
+        "AEGIS_ROLE_MODELS", '{"Challenge":"independent-test","Audit":"review-test"}'
+    )
+    policy = Config.env().policy
+    original = "Growth supports the optimistic case."
+
+    def scenario(role, ctx, answer):
+        if isinstance(answer, Plan):
+            return Plan(specialist="Macro", question="Should we prioritize the upside?")
+        if isinstance(answer, Revision):
+            assert (
+                "Unverified numerical claim in specialist"
+                in ctx["validation"]["specialist"]
+            )
+            return Revision(
+                delegate="Quant",
+                question="Reassess the downside and withdraw the unsupported margin.",
+            )
+        if isinstance(answer, Assessment):
+            return answer.model_copy(
+                update={"follow_up": "Macro" if repeat else "proceed"}
+            )
+        if hasattr(answer, "tool"):
+            tool = {
+                "Fundamentals": "fundamentals",
+                "Macro": "rates",
+                "Challenge": "liquidity",
+                "Quant": "price_risk",
+            }.get(role, answer.tool)
+            return type(answer)(tool=tool)
+        if isinstance(answer, Rebuttal):
+            assert ctx["original"]["conclusion"] == original
+            return Rebuttal(
+                citation=next(
+                    c
+                    for c in ctx["citations"]
+                    if c["evidence_id"] == "price_risk.drawdown_pct"
+                ),
+                changed="Withdrew the margin assertion and reduced conviction.",
+                justification="Drawdown adds market downside to the funding risk.",
+                conclusion=original.upper().rstrip(".")
+                if repeat
+                else "Liquidity pressure warrants caution.",
+                interpretation="opinion",
+                disagrees_with=["analysis", "plan"],
+            )
+        if role == "Fundamentals":
+            ref = next(
+                c
+                for c in ctx["citations"]
+                if c["evidence_id"] == "fundamentals.ttm_growth_pct"
+            )
+            assert ref["value"] > 0
+            return type(answer)(
+                citation=ref,
+                conclusion=original,
+                interpretation="opinion",
+                disagrees_with=[],
+                request_evidence="rates",
+            )
+        if role == "Macro":
+            assert original not in json.dumps(ctx)
+            # Deliberately mismatched value, including a false numerical claim in prose.
+            ref = {**ctx["citations"][0], "value": 999.0}
+            return Finding(
+                citation=ref,
+                conclusion="Operating margin is 999%.",
+                interpretation="forecast",
+                disagrees_with=[],
+            )
+        if role == "Challenge":
+            assert set(ctx) == {"company", "mandate", "liquidity", "citations"}
+            assert ctx["liquidity"]["current_ratio"] < 1
+            return Finding(
+                citation=ctx["citations"][0],
+                conclusion="Short-term funding pressure threatens resilience.",
+                interpretation="opinion",
+                disagrees_with=[],
+            )
+        return answer
+
+    db, trace = offline_run(tmp_path, monkeypatch, scenario=scenario, policy=policy)
+    assert trace["state"] == "draft"
+    proof = verify(trace)
+    a = trace["artifact"]
+    assert proof["tasks"] == 14 and proof["tool_calls"] == 10
+    assert a["decision"]["stance"] == "insufficient evidence"
+    assert all(
+        a["reviews"][gate]["decision"] == "pass"
+        for gate in ("risk", "audit", "compliance")
+    )
+    assert "Unverified numerical claim in specialist" in proof["review_issues"]
+    assert "Unsupported or reused evidence in specialist" in proof["review_issues"]
+    assert (
+        "Repeated or empty reasoning in revision" in proof["review_issues"]
+    ) is repeat
+    assert not any(t["stage"] in ("supplement", "follow_up") for t in trace["tasks"])
+    research = a["research"]
+    assert [x["against"] for x in research["disagreements"]] == ["analysis", "plan"]
+    delta = research["revision"]
+    assert delta["original"] == digest(a["reviews"]["analysis"])
+    assert delta["added"]["evidence_id"] == "price_risk.drawdown_pct"
+    assert delta["changed"] and delta["justification"]
+    assert (
+        a["reviews"]["challenge"]["citation"]["evidence_id"]
+        == "liquidity.current_ratio"
+    )
+    report = printable(trace)
+    assert "Blocked" in report and "999%" not in report
+    if not repeat:
+        assert "Disagrees with" in report and delta["changed"] in report
+    with pytest.raises(PermissionError, match="veto"):
+        db.approve(trace["id"], trace["artifact_hash"], "reviewer")
+    requests = [e["detail"] for e in trace["events"] if e["type"] == "model_request"]
+    blind = next(r for r in requests if r["model"] == "independent-test")
+    blind["input"]["proposal"] = original
+    with pytest.raises(ValueError, match="primed"):
+        verify(trace)
+
+
+@pytest.mark.parametrize("limit", ["tasks", "tools", "seconds", "revisions", "tokens"])
+def test_policy_exhaustion_fails_closed(tmp_path, monkeypatch, limit):
+    from aegis.ops.model import Policy
+
+    policy = Policy(**{"max_" + limit: 0 if limit == "revisions" else 1})
+    db, trace = offline_run(
+        tmp_path, monkeypatch, policy=policy, expired=limit == "seconds"
+    )
+    assert trace["state"] == "failed" and trace["artifact"] is None
+    assert trace["events"][-1]["detail"]["error"] == "BudgetExceeded"
+    assert len(trace["tasks"]) <= policy.max_tasks
+    assert sum(e["type"] == "tool_call" for e in trace["events"]) <= policy.max_tools
+    if limit in ("seconds", "tokens"):
+        assert not trace["usage"]
+    with pytest.raises(PermissionError):
+        db.approve(trace["id"], None, "reviewer")
+
+
+def test_citation_binding_and_counterevidence():
+    from aegis.ops.claims import available, issues_by_stage, references
+
+    tools = {
+        "stress": {"cash_flow_shock_pct": -20, "stress_usd": 140, "reference_usd": 100},
+        "rates": {"ten_year_pct": 4.5},
+    }
+    assert not available("challenge", "stress", tools, {})
+    assert (
+        references("stress", tools["stress"])["stress.cash_flow_shock_pct"]["kind"]
+        == "assumption"
+    )
+    for ref in (
+        None,
+        {"evidence_id": "invented", "kind": "observed", "value": 4.5},
+        {"evidence_id": "rates.ten_year_pct", "kind": "calculated", "value": 4.5},
+        {"evidence_id": "rates.ten_year_pct", "kind": "observed", "value": 5.0},
+    ):
+        row = {"source": "rates", "conclusion": "Uncertain", "citation": ref}
+        assert (
+            "Unsupported or reused evidence in specialist"
+            in issues_by_stage({"specialist": row}, tools)["specialist"]
+        )
+
+
+def test_unknown_usage_keeps_token_hold(tmp_path):
+    from aegis.ops.store import BudgetExceeded
+
+    db = Store(tmp_path / "tokens.db")
+    db.submit({"symbol": "TEST"}, "weekly", "local", "test", 0)
+    t = db.claim("local", "test", 1)
+    db.reserve(t, 0, 0, tokens=9, token_limit=10)
+    with pytest.raises(BudgetExceeded):
+        Store(db.path).reserve(t, 0, 0, tokens=2, token_limit=10)
+
+
+@pytest.mark.parametrize("reviewer", ["Risk", "Audit", "Compliance"])
+def test_each_review_remains_binding(tmp_path, monkeypatch, reviewer):
+    from aegis.ops.verification import verify
+
+    def veto(role, context, answer):
+        if role == reviewer and isinstance(answer, Control):
+            return answer.model_copy(update={"decision": "veto"})
+        return answer
+
+    db, trace = offline_run(tmp_path, monkeypatch, scenario=veto)
+    assert reviewer.lower() + " veto" in verify(trace)["review_issues"]
+    assert trace["artifact"]["decision"]["stance"] == "insufficient evidence"
+    with pytest.raises(PermissionError):
+        db.approve(trace["id"], trace["artifact_hash"], "reviewer")

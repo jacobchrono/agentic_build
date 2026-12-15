@@ -11,7 +11,9 @@ def require(condition, message):
 
 def verify(trace):
     """Check observable lineage against the frozen packet and the actual task results."""
-    from .engine import ROLES
+    from .claims import SUPPLEMENTS, available, choices, cited, needs_follow_up, record
+    from .engine import ROLES, blind_context
+    from .model import Policy
 
     a, p = trace["artifact"], trace["evidence"]
     require(trace["provider"] in {"local", "openai"} and a, "Live draft required")
@@ -24,8 +26,9 @@ def verify(trace):
         a["sources"] == p["sources"] and p["symbol"] == a["symbol"] == trace["symbol"],
         "Attribution mismatch",
     )
+    current = a["version"] == "committee-4"
     require(
-        a["version"] in {"committee-1", "committee-2", "committee-3"},
+        current or a["version"] in {"committee-1", "committee-2", "committee-3"},
         "Unknown protocol",
     )
     require(a["kind"] == trace["kind"] and a["as_of"] == p["as_of"], "Mandate mismatch")
@@ -38,26 +41,28 @@ def verify(trace):
         "Unsafe controls",
     )
     metrics["controls"] = checks
-    if a["version"] != "committee-3" and "quarter" not in a["metrics"]:
+    if not current and a["version"] != "committee-3" and "quarter" not in a["metrics"]:
         metrics.pop("quarter")
     require(metrics == a["metrics"], "Tool recalculation mismatch")
     reviews = a["reviews"]
     route = {"plan": "CIO", "data": "Data", "analysis": "Fundamentals"}
     request = reviews["analysis"].get("request_evidence", "none")
-    if request != "none":
-        route["supplement"] = {"filings": "News", "stress": "Quant", "rates": "Macro"}[
-            request
-        ]
+    combined = current and SUPPLEMENTS.get(request) == reviews["plan"]["specialist"]
+    if request != "none" and not combined:
+        route["supplement"] = SUPPLEMENTS[request]
     route.update(
         specialist=reviews["plan"]["specialist"],
         challenge="Challenge",
         reconsider="CIO",
         revision=reviews["reconsider"]["delegate"],
     )
-    if a["version"] == "committee-3":
+    if current or a["version"] == "committee-3":
         route["assess"] = "CIO"
-        if reviews["assess"]["follow_up"] != "proceed":
-            route["follow_up"] = reviews["assess"]["follow_up"]
+        follow_up = reviews["assess"]["follow_up"]
+        if follow_up != "proceed" and (
+            not current or needs_follow_up(reviews["assess"], reviews)
+        ):
+            route["follow_up"] = follow_up
     route.update(
         portfolio="Portfolio",
         risk="Risk",
@@ -73,6 +78,26 @@ def verify(trace):
     if not a["vetoes"]:
         require(a["decision"] == reviews["decision"], "Decision changed")
     require(set(reviews) == set(route) - {"report"}, "Incomplete review")
+    policies = [e["detail"] for e in trace["events"] if e["type"] == "committee_policy"]
+    if current:
+        require(policies == [a["policy"]], "Policy changed")
+        policy = Policy.model_validate(a["policy"])
+        require(
+            record({**reviews, "report": a["report"]}, metrics) == a["research"],
+            "Altered research record",
+        )
+        require(
+            len(route) <= policy.max_tasks and policy.max_revisions == 1,
+            "Deliberation limit",
+        )
+        require(
+            sum(u["inputs"] + u["outputs"] for u in trace["usage"] if u["settled"])
+            <= policy.max_tokens,
+            "Token limit",
+        )
+    else:
+        require(not policies, "Protocol downgrade")
+    past = {}
     parent = None
     calls = 0
     responses = 0
@@ -100,12 +125,32 @@ def verify(trace):
         )
         if t["stage"] == "report":
             require(result["conclusion"] == a["summary"], "Summary altered")
+            if current:
+                require(result == a["report"], "Report citation altered")
+                require(
+                    details("draft")
+                    and events[-1]["at"] - trace["created"] <= policy.max_seconds,
+                    "Time limit",
+                )
             require(
                 details("draft") == [{"sha256": digest(a), "vetoes": a["vetoes"]}],
                 "Draft event mismatch",
             )
         else:
             require(reviews[t["stage"]] == result, "Review altered")
+        requests = details("model_request")
+        if current:
+            expected_model = policy.role_models.get(t["agent"], trace["model"])
+            require(
+                all(r["model"] == expected_model for r in requests),
+                "Role model mismatch",
+            )
+            if t["stage"] in ("assess", "decision"):
+                require(
+                    requests[-1]["input"]["citations"]
+                    == list(cited(past, metrics).values()),
+                    "CIO citations changed",
+                )
         outputs = details("model_response")
         receipts = [u for u in trace["usage"] if u["task"] == parent]
         require(
@@ -152,9 +197,51 @@ def verify(trace):
                 == {"name": name, "value": metrics[name]},
                 "Tool mismatch",
             )
-            if len(ROLES[t["agent"]][1]) > 1 and t["stage"] != "supplement":
+            allowed = ROLES[t["agent"]][1]
+            if current:
+                stage = t["stage"]
+                if stage != "supplement" and not (stage == "specialist" and combined):
+                    allowed = choices(stage, allowed, metrics, past)
+                else:
+                    require(name == request, "Supplement changed")
+                    allowed = (name,)
+                require(name in allowed, "Invalid evidence choice")
+                refs = list(available(stage, name, metrics, past).values())
+                require(
+                    requests[-1]["input"]["citations"] == refs
+                    and requests[-1]["input"][name] == metrics[name],
+                    "Evidence prompt mismatch",
+                )
+                if stage == "challenge":
+                    blind = blind_context(trace)
+                    require(
+                        t["request"] == {}
+                        and requests[-1]["input"]
+                        == {**blind, name: metrics[name], "citations": refs},
+                        "Challenge was primed",
+                    )
+                    for r in requests:
+                        require(
+                            r["input"] == blind
+                            or any(
+                                r["input"]
+                                == {
+                                    **blind,
+                                    k: metrics[k],
+                                    "citations": list(
+                                        available(stage, k, metrics, past).values()
+                                    ),
+                                }
+                                for k in allowed
+                            ),
+                            "Challenge was primed",
+                        )
+            if len(allowed) > 1 and t["stage"] != "supplement":
                 require(outputs[-2] == {"tool": name}, "Tool selection mismatch")
             calls += len(details("tool_call"))
+        past[t["stage"]] = result
+    if current:
+        require(calls <= policy.max_tools, "Tool limit")
     for role in ("risk", "audit", "compliance"):
         require(
             reviews[role]["decision"] == "pass" or role + " veto" in a["vetoes"],

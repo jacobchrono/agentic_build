@@ -6,6 +6,12 @@ Run commands from Aegis-GitHub/aegis-capital with Python 3.12. See [OPERATIONS.m
 
 [AGENTS.md](AGENTS.md) now defines the sprint format, resource limits, authorization rules and two-attempt blocker policy. This documentation update changes no runtime behavior. Verification covers the Markdown changes and local link targets. The offline application suite was skipped because only instructions and handoff text changed.
 
+## Independent committee review
+
+Implemented committee-4 in the existing private SDK workflow. Roles cite their own tool results. The first challenge is blind to proposed conclusions. The record preserves dissent, the original and challenged findings, the requested revision, newly cited evidence and its justification. The verifier rechecks citations, blind context, policy and vetoes. Role-specific models are optional. See [operator instructions, evaluation and limits](OPERATIONS.md#independent-research-and-review).
+
+Verified offline with 22 targeted tests, 82 passing tests in the full suite (141 dependency warnings) and a clean Ruff check. The deterministic evaluation used mocked SDK responses. A false numerical assertion blocked human approval despite passing model votes. A repeated revision suppressed further optional delegation. Each reviewer veto was tested independently. No hosted calls, persistent services or deployment. Actual model independence, semantic accuracy and improvement over the prior local experiment remain unverified. Run `uv run --offline pytest -q tests/test_committee.py -k contradictory_committee` to reproduce.
+
 ## Private Finnhub ingestion
 
 Implemented the opt-in [Finnhub CLI](FINNHUB.md) for mapped US quotes, profiles, 52-week ranges and incremental premium daily candles. The adapter uses the existing source registry, writer lock, DuckDB catalog and bronze/silver storage. SEC statements and public exports are unchanged.

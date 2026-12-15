@@ -259,6 +259,15 @@ def review_issues(artifact, packet):
         "evidence"
     ) != digest(packet):
         issues.append("Metric or source discrepancy")
+    if artifact.get("version") == "committee-4":
+        from .claims import record
+
+        rows = {**artifact["reviews"], "report": artifact["report"]}
+        research = record(rows, metrics)
+        if artifact["research"] != research:
+            issues.append("Research record mismatch")
+        for flags in research["flags"].values():
+            issues.extend(flags)
     text_fields = (
         "conclusion",
         "thesis",

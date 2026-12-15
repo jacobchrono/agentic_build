@@ -1,8 +1,9 @@
 """One constrained SDK turn per model decision. Never export SDK traces."""
 
 import asyncio
+import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from agents import (
@@ -15,10 +16,21 @@ from agents import (
 )
 from agents.tool_context import ToolContext
 from openai import AsyncOpenAI
-from pydantic import create_model
+from pydantic import Field, create_model
 
 from ..contracts import Strict
 from .store import encode
+
+
+class Policy(Strict):
+    """One challenge and one rebuttal are hard ceilings under the mandate."""
+
+    max_tasks: int = Field(default=16, ge=1, le=16)
+    max_tools: int = Field(default=12, ge=1, le=12)
+    max_tokens: int = Field(default=64000, gt=0)
+    max_seconds: int = Field(default=3600, gt=0)
+    max_revisions: int = Field(default=1, ge=0, le=1)
+    role_models: dict[str, str] = Field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -30,9 +42,25 @@ class Config:
     input_rate: int = 0
     output_rate: int = 0
     concurrency: int = 1
+    policy: Policy = field(default_factory=Policy)
 
     @classmethod
     def env(cls, *, dispatch_only=False):
+        from .engine import ROLES
+
+        policy = Policy(
+            role_models=json.loads(os.getenv("AEGIS_ROLE_MODELS", "{}")),
+            **{
+                k: int(os.environ["AEGIS_" + k.upper()])
+                for k in Policy.model_fields
+                if k.startswith("max_") and "AEGIS_" + k.upper() in os.environ
+            },
+        )
+        if any(
+            role not in {*ROLES, "CIO"} or not name.strip() or name == "none"
+            for role, name in policy.role_models.items()
+        ):
+            raise ValueError("Invalid role model assignment")
         c = cls(
             os.getenv("AEGIS_PROVIDER", "disabled"),
             os.getenv("AEGIS_MODEL", "none"),
@@ -41,6 +69,7 @@ class Config:
                 for name in ["RUN_LIMIT", "MONTH_LIMIT", "INPUT_RATE", "OUTPUT_RATE"]
             ),
             int(os.getenv("AEGIS_CONCURRENCY", "1")),
+            policy,
         )
         if (
             c.provider not in ("local", "openai", "disabled")
@@ -70,17 +99,20 @@ class SDK:
         else:
             raise PermissionError("No authorized model")
         client = AsyncOpenAI(api_key=key, base_url=url, max_retries=0, timeout=100)
-        self.model = OpenAIChatCompletionsModel(
-            model=config.model, openai_client=client
-        )
+        self.models = {
+            name: OpenAIChatCompletionsModel(model=name, openai_client=client)
+            for name in {config.model, *config.policy.role_models.values()}
+        }
 
     async def ask(self, db, t, instruction, context, schema):
         payload = encode(context)
-        settings = ModelSettings(temperature=0, max_tokens=180, store=False)
+        output_limit = 320 if "citation" in schema.model_fields else 180
+        settings = ModelSettings(temperature=0, max_tokens=output_limit, store=False)
         role = t["agent"]
+        model = self.cfg.policy.role_models.get(role, self.cfg.model)
         agent = Agent(
             name=role,
-            model=self.model,
+            model=self.models[model],
             model_settings=settings,
             output_type=schema,
             instructions=instruction
@@ -96,17 +128,23 @@ class SDK:
             + 2048
         )
         cfg = self.cfg
-        cap = size * cfg.input_rate + 180 * cfg.output_rate
-        charge = db.reserve(t, cap, cfg.month_limit)
+        cap = size * cfg.input_rate + output_limit * cfg.output_rate
+        charge = db.reserve(
+            t,
+            cap,
+            cfg.month_limit,
+            tokens=size + output_limit,
+            token_limit=cfg.policy.max_tokens,
+        )
         db.emit(
             t,
             "model_request",
             {
-                "model": cfg.model,
+                "model": model,
                 "instructions": agent.instructions,
                 "input": context,
                 "schema": schema.model_json_schema(),
-                "max_output": 180,
+                "max_output": output_limit,
             },
         )
         response = await asyncio.wait_for(

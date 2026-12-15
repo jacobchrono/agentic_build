@@ -2,9 +2,22 @@
 
 import asyncio
 import json
+import time
 from typing import Literal
 
 from ..contracts import Strict
+from .claims import (
+    SUPPLEMENTS,
+    Finding,
+    Grounded,
+    Rebuttal,
+    available,
+    choices,
+    cited,
+    issues_by_stage,
+    needs_follow_up,
+    record,
+)
 from .evidence import evidence_tools, review_issues, vetoes
 from .model import invoke, selector
 from .store import BudgetExceeded, LeaseLost, digest
@@ -20,26 +33,22 @@ class Revision(Strict):
     question: str
 
 
-class Assessment(Strict):
+class Assessment(Grounded):
     follow_up: Literal["proceed", "Data", "Macro", "News", "Quant", "Fundamentals"]
     rationale: str
     question: str
-
-
-class Finding(Strict):
-    conclusion: str
 
 
 class AnalystNote(Finding):
     request_evidence: Literal["none", "rates", "filings", "stress"]
 
 
-class Control(Strict):
+class Control(Grounded):
     decision: Literal["pass", "veto"]
     reason: str
 
 
-class Decision(Strict):
+class Decision(Grounded):
     stance: Literal["positive", "neutral", "negative", "watch", "insufficient evidence"]
     thesis: str
     invalidation: str
@@ -69,7 +78,7 @@ ROLES = {
         ("valuation", "price_risk"),
     ),
     "Challenge": (
-        "Name a concrete downside or weakness in the analyst's case. Challenge optimistic assumptions.",
+        "Independently identify a downside or falsifier from your own evidence. A stress test is hypothetical, never an observed loss.",
         ("stress", "liquidity", "price_risk"),
     ),
     "Risk": (
@@ -90,7 +99,25 @@ ROLES = {
     ),
 }
 CIO = "You are CIO managing an investment research committee. "
-SHORT = " Use one short sentence per text field. Avoid all numeric claims."
+SHORT = " One short sentence per text field. No factual assertions or numbers in prose."
+CITE = (
+    " Copy exactly one supplied citation object for your material evidence. "
+    "Use null if none supports your view. Keep interpretation separate. "
+    "Never present an assumption, scenario or forecast as an observation."
+)
+
+
+def mandate(t):
+    return {
+        "daily": "Daily market and filing update",
+        "weekly": "Weekly investment committee review",
+        "quarterly": "Quarterly earnings review. Explain changes in sales and profit.",
+        "filing": "Assess the new filing and identify evidence to refresh.",
+    }[t["kind"]]
+
+
+def blind_context(t):
+    return {"company": t["symbol"], "mandate": mandate(t)}
 
 
 def step(stage, agent, **request):
@@ -109,6 +136,22 @@ def validate_history(tasks):
 
 async def perform(db, t, model):
     run = db.detail(t["run"])
+    policy = model.cfg.policy
+    policies = [e["detail"] for e in run["events"] if e["type"] == "committee_policy"]
+    if not policies and t["stage"] == "plan":
+        db.emit(t, "committee_policy", policy.model_dump())
+    elif policies != [policy.model_dump()]:
+        raise PermissionError("Run policy changed or incompatible checkpoint")
+    if (
+        # Reserve capacity for the mandatory route before spending any tokens.
+        not policy.max_revisions
+        or policy.max_tasks < 14
+        or policy.max_tools < 10
+        or len(run["tasks"]) + int(t["stage"] != "report") > policy.max_tasks
+        or sum(task["stage"] == "revision" for task in run["tasks"])
+        > policy.max_revisions
+    ):
+        raise BudgetExceeded("Task or revision limit")
     packet = run["evidence"]
     if digest(packet) != t["input_hash"]:
         raise ValueError("Bad evidence")
@@ -117,21 +160,22 @@ async def perform(db, t, model):
     tools = evidence_tools(packet)
     agent, stage = t["agent"], t["stage"]
     request = json.loads(t["request"])
-    ctx = {
-        "company": t["symbol"],
-        "mandate": {
-            "daily": "Daily market and filing update",
-            "weekly": "Weekly investment committee review",
-            "quarterly": "Quarterly earnings review. Explain changes in sales and profit.",
-            "filing": "Assess the new filing and identify evidence to refresh.",
-        }[t["kind"]],
-    }
-    if t["kind"] == "quarterly":
+    ctx = blind_context(t)
+    flags = issues_by_stage(past, tools)
+    if stage != "challenge" and t["kind"] == "quarterly":
         ctx["quarter"] = tools["quarter"]
-    if t["kind"] == "filing":
+    if stage != "challenge" and t["kind"] == "filing":
         ctx["new_filing"] = packet.get("trigger")
 
     async def ask(prompt, extra, schema):
+        if issubclass(schema, Grounded):
+            prompt += CITE
+            if agent == "CIO":
+                extra = {
+                    **extra,
+                    "citations": list(cited(past, tools).values()),
+                    "validation": flags,
+                }
         return await model.ask(db, t, prompt + SHORT, {**ctx, **extra}, schema)
 
     if stage == "plan":
@@ -152,7 +196,12 @@ async def perform(db, t, model):
         revision = await ask(
             CIO
             + "Assess the challenge. Choose who should revise the thesis and ask them to address the weakness.",
-            {k: past[k] for k in ("analysis", "challenge")},
+            {
+                "analysis": past["analysis"],
+                "specialist": past["specialist"],
+                "challenge": past["challenge"],
+                "validation": flags,
+            },
             Revision,
         )
         db.finish(
@@ -177,7 +226,11 @@ async def perform(db, t, model):
             {k: past[k] for k in ("plan", "analysis", "challenge", "revision")},
             Assessment,
         )
-        if assessment.follow_up == "proceed":
+        if not needs_follow_up(assessment.model_dump(), past):
+            if assessment.follow_up != "proceed":
+                db.emit(
+                    t, "delegation_skipped", {"reason": "Repeated revision or question"}
+                )
             child = step(
                 "portfolio",
                 "Portfolio",
@@ -194,7 +247,9 @@ async def perform(db, t, model):
             )
         db.finish(t, assessment.model_dump(), [child])
         return
-    blocks = vetoes(packet)
+    blocks = vetoes(packet) + [
+        issue for k, reasons in flags.items() if k != "decision" for issue in reasons
+    ]
     for k in ("risk", "audit", "compliance"):
         if k in past and past[k]["decision"] == "veto":
             blocks.append(k + " veto")
@@ -214,6 +269,7 @@ async def perform(db, t, model):
                         "compliance",
                     )
                 },
+                "disagreements": record(past, tools)["disagreements"],
                 "assessment": past.get("assess"),
                 "further_evidence": past.get("follow_up"),
                 "valuation": tools["valuation"],
@@ -229,12 +285,22 @@ async def perform(db, t, model):
         return
 
     purpose, permissions = ROLES[agent]
-    if stage == "supplement":
+    if sum(e["type"] == "tool_call" for e in run["events"]) >= policy.max_tools:
+        raise BudgetExceeded("Tool limit")
+    permissions = choices(stage, permissions, tools, past)
+    if (
+        stage == "specialist"
+        and SUPPLEMENTS.get(past["analysis"]["request_evidence"]) == agent
+    ):
+        tool = past["analysis"]["request_evidence"]
+        permissions = ROLES[agent][1]
+    elif stage == "supplement":
+        permissions = ROLES[agent][1]
         tool = request["requested_tool"]
     elif len(permissions) > 1:
         choice = await ask(
             purpose + " Select the financial tool most relevant to this task.",
-            request,
+            {} if stage == "challenge" else request,
             selector("ToolRequest", permissions),
         )
         tool = choice.tool
@@ -244,17 +310,30 @@ async def perform(db, t, model):
     review = stage in {"risk", "audit", "compliance"}
     schema = Control if review else Finding
     inputs = {"assignment": request, tool: data}
+    if stage == "challenge":
+        inputs = {tool: data}
+        purpose += " This is a blind assessment. Leave disagrees_with empty."
+    if not review:
+        purpose += (
+            " State your own interpretation. Use disagrees_with for earlier stage IDs "
+            "you contest and explain why in conclusion, or use an empty list."
+        )
     if stage == "analysis":
         schema = AnalystNote
         purpose += " You may request one more evidence item for a specialist, or none."
     if stage == "supplement":
         inputs = {"analyst_request": request["question"], tool: data}
     if stage == "revision":
+        schema = Rebuttal
+        inputs["original"] = past["analysis"]
+        inputs["specialist"] = past["specialist"]
+        inputs["validation"] = flags
         inputs["original_data"] = tools[past["analysis"]["source"]]
         inputs["challenge_data"] = tools[past["challenge"]["source"]]
-        purpose += " Reassess the argument, correcting unsupported assumptions."
-    if stage == "challenge":
-        inputs["analyst_data"] = tools[past["analysis"]["source"]]
+        purpose += (
+            " Identify the change from the original and justify it against the challenge "
+            "using a new citation. Withdraw unsupported claims."
+        )
     if stage in {"audit", "compliance"}:
         # Do not prime independent reviewers with other reviewers' conclusions.
         inputs = {
@@ -270,18 +349,32 @@ async def perform(db, t, model):
     if stage == "risk":
         inputs["revision"] = past["revision"]
         inputs["hard_blocks"] = blocks
+    if review:
+        inputs["validation"] = flags
+    elif stage != "challenge":
+        inputs["prior_stages"] = {
+            task["stage"]: task["agent"]
+            for task in run["tasks"]
+            if task["stage"] in past
+        }
+    inputs["citations"] = list(available(stage, tool, tools, past).values())
     answer = await ask(
         purpose + " Answer from the supplied evidence alone.", inputs, schema
     )
     result = {**answer.model_dump(), "source": tool, "evidence_hash": digest(data)}
+    new_flags = issues_by_stage({**past, stage: result}, tools).get(stage)
+    if new_flags:
+        db.emit(t, "evidence_flags", {"stage": stage, "issues": new_flags})
     if review and answer.decision == "veto":
         db.emit(t, "veto", {"role": agent, "reason": answer.reason})
     if stage == "data":
         child = step("analysis", "Fundamentals", question=past["plan"]["question"])
-    elif stage == "analysis" and answer.request_evidence != "none":
-        target = {"rates": "Macro", "filings": "News", "stress": "Quant"}[
-            answer.request_evidence
-        ]
+    elif (
+        stage == "analysis"
+        and answer.request_evidence != "none"
+        and SUPPLEMENTS[answer.request_evidence] != past["plan"]["specialist"]
+    ):
+        target = SUPPLEMENTS[answer.request_evidence]
         child = step(
             "supplement",
             target,
@@ -293,12 +386,9 @@ async def perform(db, t, model):
             "specialist",
             past["plan"]["specialist"],
             **past["plan"],
-            supplemental=past.get("supplement", result).get("conclusion"),
         )
     elif stage == "specialist":
-        child = step(
-            "challenge", "Challenge", analyst=past["analysis"], specialist=result
-        )
+        child = step("challenge", "Challenge")
     elif stage == "challenge":
         child = step("reconsider", "CIO", weakness=answer.conclusion)
     elif stage == "revision":
@@ -325,10 +415,14 @@ async def perform(db, t, model):
                 tools[entry["source"]]
             ):
                 raise ValueError("Evidence changed during run")
+        # Decision text is validated after it is produced, including CIO citations.
         if blocks != past["decision"]["vetoes"]:
             raise ValueError("Review gates changed")
         artifact = {
-            "version": "committee-3",
+            "version": "committee-4",
+            "policy": policy.model_dump(),
+            "report": result,
+            "research": record({**past, "report": result}, tools),
             "price": packet["price"],
             "shares": packet["shares"],
             "symbol": t["symbol"],
@@ -378,7 +472,10 @@ async def worker(db, model, once=False):
 
         pulse = asyncio.create_task(keepalive())
         try:
-            await asyncio.wait_for(perform(db, t, model), timeout=230)
+            remaining = t["created"] + cfg.policy.max_seconds - time.time()
+            if remaining <= 0:
+                raise BudgetExceeded("Time limit")
+            await asyncio.wait_for(perform(db, t, model), timeout=min(230, remaining))
         except LeaseLost:
             continue
         except Exception as error:  # noqa: BLE001 - isolate task failures without leaking provider text
@@ -387,7 +484,8 @@ async def worker(db, model, once=False):
                     t,
                     type(error).__name__,
                     not isinstance(
-                        error, (PermissionError, BudgetExceeded, ValueError)
+                        error,
+                        (PermissionError, BudgetExceeded, ValueError, TimeoutError),
                     ),
                 )
             except LeaseLost:

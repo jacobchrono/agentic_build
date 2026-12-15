@@ -155,7 +155,7 @@ class Store:
             ):
                 return None
             row = db.execute(
-                """SELECT t.*,r.evidence,r.input_hash,r.kind,r.symbol FROM tasks t
+                """SELECT t.*,r.created,r.evidence,r.input_hash,r.kind,r.symbol FROM tasks t
                JOIN runs r ON t.run=r.id WHERE t.state='queued' AND t.ready<=?
                AND r.provider=? AND r.model=? AND r.state IN ('queued','running')
                ORDER BY t.id LIMIT 1""",
@@ -190,10 +190,23 @@ class Store:
                 "UPDATE tasks SET lease=? WHERE id=?", (time.time() + 240, t["id"])
             )
 
-    def reserve(self, t, amount, monthly):
+    def reserve(self, t, amount, monthly, *, tokens=0, token_limit=None):
         """Micro-USD. Uncertain charges stay reserved across restarts."""
         with self.transaction() as db:
             self.fence(db, t)
+            if token_limit is not None:
+                # Keep unknown usage reserved across retries, including zero-cost local calls.
+                used = db.execute(
+                    """
+                    SELECT COALESCE(sum(CASE WHEN u.settled THEN u.inputs+u.outputs
+                        ELSE COALESCE(json_extract(e.detail,'$.tokens'), ?) END),0)
+                    FROM usage u LEFT JOIN events e ON e.run=u.run AND e.type='reserved'
+                        AND json_extract(e.detail,'$.id')=u.id WHERE u.run=?
+                """,
+                    (token_limit, t["run"]),
+                ).fetchone()[0]
+                if tokens <= 0 or used + tokens > token_limit:
+                    raise BudgetExceeded("Token limit")
             start = (
                 datetime.now(UTC)
                 .replace(day=1, hour=0, minute=0, second=0, microsecond=0)
@@ -218,7 +231,7 @@ class Store:
                 t["run"],
                 t["id"],
                 "reserved",
-                {"id": cursor.lastrowid, "micro_usd": amount},
+                {"id": cursor.lastrowid, "micro_usd": amount, "tokens": tokens},
             )
             return cursor.lastrowid
 
@@ -226,7 +239,9 @@ class Store:
         with self.transaction() as db:
             self.fence(db, t)
             row = db.execute(
-                "SELECT amount FROM usage WHERE id=? AND task=? AND settled=0",
+                """SELECT amount, json_extract(e.detail,'$.tokens') FROM usage u
+                   JOIN events e ON e.run=u.run AND e.type='reserved' AND json_extract(e.detail,'$.id')=u.id
+                   WHERE u.id=? AND u.task=? AND settled=0""",
                 (charge, t["id"]),
             ).fetchone()
             if not row or min(inputs, outputs, cost) < 0:
@@ -242,7 +257,7 @@ class Store:
                 "usage",
                 {"id": charge, "input": inputs, "output": outputs, "micro_usd": cost},
             )
-        if cost > row[0]:
+        if cost > row[0] or (row[1] and inputs + outputs > row[1]):
             raise BudgetExceeded()
 
     def finish(self, t, result, children=(), artifact=None):
