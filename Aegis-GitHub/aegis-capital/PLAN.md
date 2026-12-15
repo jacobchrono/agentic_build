@@ -55,3 +55,8 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 
 - [ ] Test an approved hosted model separately with explicit billing authorization. Benchmark independent gap detection against expert-reviewed evidence before relying on any model opinion.
 - [ ] Before continuous private deployment, validate restores, access control, quotas, alerts and scheduler availability on the chosen host. No persistent worker or scheduler is enabled by default.
+
+## Bond views · December 15, 2026
+
+- [x] Produce and test a separate SEC bond snapshot for all 56 Overview selections.
+- [ ] Replace the Overview Treasury panel, simplify the Treasury tenor comparison and verify desktop and mobile rendering.

@@ -58,3 +58,7 @@ Execution verification. 48 offline tests passed and Ruff passed, including a syn
 Private report renderer. 48 offline tests and Ruff passed. Desktop and mobile Chromium downloaded the verified reports for three completed local-model drafts and the raw traces, including the failed run, from the private service. The text file renders the original SHA-256, sources, calculations and review flags, with numerical model commentary withheld. No report is published.
 
 Separated dispatch and worker credentials. 49 offline tests passed, including a missing-key check that prevents the SDK from running with dispatch-only settings. Compose profile configuration validation and Ruff passed.
+
+## Bond data · December 15, 2026
+
+Reproduced 1,083 fixed-rate USD bonds across 55 selected issuers from Vanguard Total Bond Market Index Fund's September 30 N-PORT. Verified Linde Inc. and Schlumberger Investment SA as subsidiary issuers in separate SEC filings. Tesla's quarterly Note 8 reports two groups of non-recourse asset-backed notes. Original financial and Treasury snapshot unchanged. 52 offline tests passed and Ruff passed.
