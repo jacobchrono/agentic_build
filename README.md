@@ -1,10 +1,12 @@
 # Aegis Capital Intelligence
 
-A public dashboard of financial statements and Treasury yields, with a separate [private Agent Operations Center](Aegis-GitHub/aegis-capital/OPERATIONS.md) and offline synthetic demo.
+A public dashboard of financial statements, company bonds and Treasury yields, with a separate [private Agent Operations Center](Aegis-GitHub/aegis-capital/OPERATIONS.md) and offline synthetic demo.
 
 **[Open the dashboard](https://jacobchrono.github.io/agentic_build/)** · [Methods and sources](https://jacobchrono.github.io/agentic_build/#sources) · [Python project](Aegis-GitHub/aegis-capital/)
 
-The static dashboard in `docs/` covers 56 selected issuers across 22 industries. It includes company websites, business locations, SEC industry codes, recent Form 8-K disclosures, quarterly and annual statements, trailing 12-month financials, CSV exports and Treasury curves. Select a ticker on Overview, then choose Financials to see the associated filings.
+The static dashboard in `docs/` covers 56 selected issuers across 22 industries. It includes company websites, business locations, SEC industry codes, recent Form 8-K disclosures, quarterly and annual statements, trailing 12-month financials, CSV exports and a [Treasury yield bar chart](https://jacobchrono.github.io/agentic_build/#treasury) comparing two dates by maturity. Select a ticker on Overview, then choose Financials to see the associated filings.
+
+The Company bonds panel shows up to six bonds in order of maturity. Select **View all** or **Details** for the full sample. The [sample](docs/bonds.json) comes from the September 30, 2026 holdings of Vanguard Total Bond Market Index Fund. It covers 1,083 fixed-rate USD bonds for 55 companies, including named subsidiary issuers for Linde and SLB. Other issues may be outstanding. The charts show contractual coupons, which can differ from current market yields. Tesla’s panel shows unpaid principal and rate and maturity ranges for the two groups of asset-backed notes in its 10-Q.
 
 Each company has a price link and an optional [TradingView chart](https://www.tradingview.com/widget-docs/widgets/charts/symbol-overview/). Opening the chart contacts TradingView and may use third-party storage. Prices may be delayed or unavailable. Chart data stays with the provider, outside the snapshot, downloads and models. If the widget is blocked, use the direct ticker price link. Pages has no account, API key, price database, ratings, forecast outputs or trading integration.
 

@@ -59,4 +59,4 @@ Sequential dependencies. Track partial vertical slices in STATUS.md. Live pilot 
 ## Bond views · December 15, 2026
 
 - [x] Produce and test a separate SEC bond snapshot for all 56 Overview selections.
-- [ ] Replace the Overview Treasury panel, simplify the Treasury tenor comparison and verify desktop and mobile rendering.
+- [x] Replace the Overview Treasury panel, simplify the Treasury tenor comparison and verify desktop and mobile rendering.

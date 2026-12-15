@@ -357,9 +357,6 @@ select.company {
   left: auto;
   right: 0;
 }
-.chart.short svg {
-  height: 161px;
-}
 .rateSummary {
   display: flex;
   gap: 26px;
@@ -531,9 +528,6 @@ footer {
   }
   .spark {
     max-width: 40%;
-  }
-  .chart.short svg {
-    height: 200px;
   }
 }
 @media (max-width: 540px) {
@@ -747,4 +741,116 @@ select.company {
 }
 #headlines iframe {
   height: 500px;
+}
+
+/* Company bonds use a common zero baseline within each issuer. */
+.bondPanel {
+  display: flex;
+  flex-direction: column;
+}
+.bondPanel .row {
+  gap: 8px;
+}
+.bondLink {
+  background: transparent;
+  color: var(--blue);
+  border: none;
+  padding: 5px 0;
+}
+.bondLink:hover {
+  text-decoration: underline;
+}
+.bondLabels {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  margin: 21px 0 3px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--edge);
+}
+.bondRows {
+  margin: 3px 0 7px;
+}
+.bondRow {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr) 52px;
+  gap: 12px;
+  min-height: 32px;
+  align-items: center;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.bondRow strong {
+  text-align: right;
+  font-size: 14px;
+}
+.bondBar {
+  width: 100%;
+  display: block;
+}
+.noteGroup {
+  margin: 11px 0;
+}
+.noteGroup .bondBar {
+  margin: 6px 0;
+}
+.bondContext {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f4f7fb;
+}
+.bondFoot {
+  padding-top: 12px;
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+#bondDetails {
+  width: min(525px, 94vw);
+  max-height: 90dvh;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  padding: 21px;
+  color: var(--ink);
+  box-shadow: 0 16px 60px #11293f36;
+  overscroll-behavior: contain;
+}
+#bondDetails::backdrop {
+  background: #0c213780;
+}
+#bondDetails .scroll {
+  margin-top: 16px;
+  max-height: 46dvh;
+  border-bottom: 1px solid var(--edge);
+}
+#bondDetails th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+#bondDetails th:first-child {
+  z-index: 3;
+}
+#bondDetails th,
+#bondDetails td {
+  padding: 10px;
+}
+#bondDetails button {
+  padding: 7px 11px;
+  font-size: 13px;
+}
+@media (max-width: 540px) {
+  .bondRow {
+    gap: 7px;
+  }
+  .tenorPanel .chart text {
+    font-size: 10px;
+  }
+  #bondDetails {
+    padding: 14px;
+  }
+  #bondDetails th,
+  #bondDetails td {
+    padding: 8px 5px;
+    font-size: 12px;
+  }
 }

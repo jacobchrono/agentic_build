@@ -80,6 +80,7 @@ const state = {
   lookback: 21,
 };
 let data,
+  bonds,
   view,
   company,
   series,
@@ -122,11 +123,11 @@ function spark(values) {
   let color = "#3874c9";
   return `<svg class="spark" aria-hidden="true" viewBox="0 0 88 35"><path d="${d}" stroke="${color}" fill="none" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
-function plot(title, points, keys, type, formatter, short = false) {
-  const id = plots.push({ title, points, keys, type, formatter, short }) - 1;
-  return `<div class="legend">${keys.map((k, i) => `<span class="key ${i ? "alt" : ""}">${k}</span>`).join("")}</div><div class="chart ${short ? "short" : ""}" id="chart${id}"><svg role="group" aria-label="${title}"></svg><div class="tip"></div></div>`;
+function plot(title, points, keys, type, formatter) {
+  const id = plots.push({ title, points, keys, type, formatter }) - 1;
+  return `<div class="legend">${keys.map((k, i) => `<span class="key ${i ? "alt" : ""}">${k}</span>`).join("")}</div><div class="chart" id="chart${id}"><svg role="group" aria-label="${title}"></svg><div class="tip"></div></div>`;
 }
-function draw({ points, keys, type, formatter, short }, idx) {
+function draw({ points, keys, type, formatter }, idx) {
   const box = $("#chart" + idx),
     svg = box.querySelector("svg"),
     tip = box.querySelector(".tip");
@@ -137,27 +138,35 @@ function draw({ points, keys, type, formatter, short }, idx) {
     svg.innerHTML = '<text x="10" y="40">No comparable observations</text>';
     return;
   }
-  const bars = type === "bar",
+  const tenors = type === "tenor-bars",
+    bars = tenors || type === "bar",
     min = Math.min(...nums),
     max = Math.max(...nums);
-  const lo = bars ? Math.min(0, min) : min - 0.09 * (max - min || 1),
-    hi = (bars ? Math.max(max, 0) : max) + 0.1 * (max - lo || 1);
-  const left = 54,
+  const lo = tenors
+      ? Math.floor(Math.min(0, min))
+      : bars
+        ? Math.min(0, min)
+        : min - 0.09 * (max - min || 1),
+    hi = tenors
+      ? Math.max(1, Math.ceil(max + 0.15))
+      : (bars ? Math.max(max, 0) : max) + 0.1 * (max - lo || 1);
+  const left = tenors ? 35 : 54,
     top = 12,
     bottom = h - 30,
-    right = w - 16;
+    right = w - (tenors ? 4 : 16);
   const y = (v) => bottom - ((v - lo) / (hi - lo)) * (bottom - top);
   const step = (right - left) / (bars ? points.length : points.length - 1);
   const x = (i) => left + (i + (bars ? 0.5 : 0)) * step;
   const colors = ["#386dde", "#0baa92"];
   let html = "";
-  for (let i = 0; i <= 4; i++) {
-    const v = lo + ((hi - lo) * i) / 4;
+  const ticks = tenors ? hi - lo : 4;
+  for (let i = 0; i <= ticks; i++) {
+    const v = lo + ((hi - lo) * i) / ticks;
     html += `<line x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}" stroke="#e4ebf3"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${formatter(v, true)}</text>`;
   }
   if (lo < 0 && hi > 0)
     html += `<path stroke="#9eafc3" d="M${left} ${y(0)}H${right}"/>`;
-  const interval = Math.max(1, Math.ceil((bars ? 53 : 31) / step));
+  const interval = tenors ? 1 : Math.max(1, Math.ceil((bars ? 53 : 31) / step));
   points.forEach((p, i) => {
     if ((points.length - 1 - i) % interval === 0)
       html += `<text text-anchor="middle" x="${x(i)}" y="${h - 7}">${p.label}</text>`;
@@ -400,7 +409,96 @@ function performance() {
  ${plot(title, points, keys, margins ? "line" : "bar", formatter)}
  <div class="row note"><span>${margins ? "Percent of revenue" : "USD billions"} · Fiscal periods by end date</span><a class="link" href="#financials">Statements →</a></div></section>`;
 }
-function curve(short) {
+const fundFiling =
+  "https://www.sec.gov/Archives/edgar/data/794105/000079410526000385/0000794105-26-000385-index.htm";
+const bondSource = (key, title) => {
+  const url = key === "fund" ? fundFiling : bonds.sources[key].url;
+  return `<a class="link" target="_blank" rel="noopener noreferrer" href="${url}">${title} →</a>`;
+};
+const coupon = (rate) => rate.toFixed(3).replace(/0$/, "") + "%";
+
+function bondBar(value, limit) {
+  // SVG widths work without inline styles under the site's CSP.
+  return `<svg class="bondBar" height="12" aria-hidden="true" focusable="false">
+   <rect width="100%" height="12" rx="3" fill="#eef3fa"/>
+   <rect width="${(100 * value) / limit}%" height="12" rx="3" fill="#386dde"/>
+  </svg>`;
+}
+
+function notePanel(groups) {
+  const month = (d) => day(d + "-01").replace(" 1,", "");
+  const max = Math.max(...groups.map((g) => g.principalMillions));
+  return `<section class="panel bondPanel" id="bonds">
+    <div class="row"><h2>Company bonds</h2>${bondSource("TSLA", "10-Q · Note 8")}</div>
+    <p class="sub">Tesla · Non-recourse asset-backed notes</p>
+    <div class="row bondLabels"><span>Note group</span><span>Unpaid principal</span></div>
+    ${groups
+      .map(
+        (g) => `<div class="noteGroup">
+      <div class="row"><b>${g.type}</b><strong>$${fmt(g.principalMillions, 0)}M</strong></div>
+      ${bondBar(g.principalMillions, max)}
+      <p class="muted">${g.rates.map(pct).join(" – ")} · Due ${g.maturities.map(month).join(" – ")}</p>
+    </div>`,
+      )
+      .join("")}
+    <p class="note bondFoot">Contractual rates and maturities by group · ${day(bonds.asOf)}</p>
+  </section>`;
+}
+
+function companyBonds() {
+  const symbol = company.symbol;
+  const record = bonds?.issuers?.[symbol];
+  if (!record) {
+    return `<section class="panel" id="bonds"><h2>Company bonds</h2>
+      <p class="note">Bond data unavailable for ${symbol}. ${filing(company, company.quarterly.at(-1).id, "Check the latest filing")}</p></section>`;
+  }
+  if (record.groups) return notePanel(record.groups);
+  const rows = record.bonds;
+  const visible = rows.slice(0, 6);
+  const issuer = record.issuer.replace(/\/The$/, "").replace(/\/CT$/, "");
+  const affiliate = ["LIN", "SLB"].includes(symbol);
+  const count = rows.length;
+  const title = count > 6 ? `View all ${count} →` : "Details →";
+  const limit = Math.ceil(Math.max(...rows.map((r) => r[1])));
+  const restricted = rows.some((r) => r[2]);
+  const description = affiliate
+    ? `Subsidiary issuer · ${bondSource(symbol, issuer)}`
+    : `${issuer} · USD`;
+  return `<section class="panel bondPanel" id="bonds" aria-labelledby="bondHeading">
+    <div class="row"><h2 id="bondHeading">Company bonds</h2>
+      <button class="link bondLink" type="button" id="showBonds" aria-haspopup="dialog">${title}</button>
+    </div>
+    <p class="sub">${description}</p>
+    <div class="row bondLabels"><span>Maturity</span><span>Fixed coupon</span></div>
+    <div class="bondRows">${visible
+      .map(
+        ([maturity, rate, flag]) =>
+          `<div class="bondRow"><time datetime="${maturity}">${day(maturity)}${flag ? "*" : ""}</time>${bondBar(rate, limit)}<strong>${coupon(rate)}</strong></div>`,
+      )
+      .join("")}</div>
+    ${visible.some((r) => r[2]) ? "<small>* Restricted security</small>" : ""}
+    ${count <= 3 ? `<p class="note bondContext">Vanguard Total Bond Market Index Fund reported ${count === 1 ? "one matching bond" : count + " matching bonds"}. Other issues may be outstanding. Coupons show annual interest as a percentage of face value.</p>` : ""}
+    <div class="row note bondFoot"><span>Fund holdings · ${day(bonds.asOf)}</span>${bondSource("fund", "SEC filing")}</div>
+    <dialog aria-labelledby="bondTitle" id="bondDetails">
+      <div class="row"><h2 id="bondTitle">${symbol} · Company bonds</h2>
+        <form method="dialog"><button autofocus>Close</button></form></div>
+      <p class="sub">${description}</p>
+      <p class="note">${count} fixed-rate USD ${count === 1 ? "bond" : "bonds"} held by Vanguard Total Bond Market Index Fund on ${day(bonds.asOf)}. This sample may omit other issues. Coupons are contractual annual rates and can differ from market yields.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Bond maturities">
+        <table><thead><tr><th>Maturity</th><th>Coupon</th>${restricted ? "<th>Restricted</th>" : ""}</tr></thead>
+        <tbody>${rows
+          .map(
+            ([date, rate, flag]) =>
+              `<tr><td>${day(date)}</td><td>${coupon(rate)}</td>${restricted ? `<td>${flag ? "Yes" : "No"}</td>` : ""}</tr>`,
+          )
+          .join("")}</tbody></table>
+      </div>
+      <div class="row note">${bondSource("fund", "SEC Form N-PORT")}<a href="bonds.json" download>Download data ↓</a></div>
+    </dialog>
+  </section>`;
+}
+
+function treasuryBars() {
   const current = data.rates.at(-1),
     prev = data.rates.at(-1 - state.lookback);
   const points = data.tenors.map((t, i) => ({
@@ -410,10 +508,10 @@ function curve(short) {
   }));
   const two = current[5],
     ten = current[9];
-  return `<section class="panel"><div class="row"><h2>U.S. Treasury curve</h2>${short ? '<a class="link" href="#treasury">All rates →</a>' : ""}</div>
+  return `<section class="panel tenorPanel"><h2>U.S. Treasury yields by maturity</h2>
  <div class="rateSummary"><div><small>2-year</small><b>${pct(two)}</b></div><div><small>10-year</small><b>${pct(ten)}</b></div><div><small>10Y − 2Y</small><b>${signed((ten - two) * 100, 0)} bp</b></div></div>
- ${plot("Yield by maturity", points, [day(current[0]), day(prev[0])], "line", pct, short)}
- <div class="note">Daily par yields · Maturities equally spaced</div></section>`;
+ ${plot("Yield by maturity", points, [day(current[0]), day(prev[0])], "tenor-bars", (value, axis) => (axis ? fmt(value, 0) + "%" : pct(value)))}
+ </section>`;
 }
 function compare() {
   const cols = {
@@ -474,7 +572,7 @@ function overview() {
   return (
     header() +
     kpis() +
-    `<div class="grid">${performance()}${curve(true)}</div>
+    `<div class="grid">${performance()}${companyBonds()}</div>
  ${trailingPanel()}
  <section class="panel tablePanel"><div class="row"><div class="label"><h2>Company comparison</h2><span class="pill" id="total"></span></div><div class="tools"><select id="industry" aria-label="Filter by industry"><option value="">All industries</option>${options}</select><input id="filter" type="search" placeholder="Search name or ticker" aria-label="Search companies"><button id="clearFilters">Clear</button></div></div>
  <div class="scroll" id="results"></div><p class="note">Latest available ${state.period === "annual" ? "fiscal year" : "quarter"} per issuer. Select a ticker to inspect its filings. Revenue definitions vary by sector. JPM uses revenue net of interest expense. — indicates unavailable or inapplicable data.</p></section>`
@@ -563,7 +661,7 @@ function treasury() {
    ],
    state.lookback,
  )}<button id="csv">↓ &nbsp;Export CSV</button></div></div>
- <div class="grid"><div>${curve(false)}<p class="note">One basis point (bp) is 0.01 percentage points. The spread subtracts the 2-year yield from the 10-year yield. Observations exclude non-publication days.</p></div>
+ <div class="grid"><div>${treasuryBars()}<p class="note">One basis point (bp) is 0.01 percentage points. The spread subtracts the 2-year yield from the 10-year yield. Observations exclude non-publication days.</p></div>
  <section class="panel tablePanel"><div class="scroll"><table><thead><tr><th>Tenor</th><th>Latest</th><th>Prior</th><th>Δ bp</th></tr></thead><tbody>
  ${data.tenors.map((t, i) => `<tr><td>${t.replace("MONTH", "M").replace("YEAR", "Y")}</td><td>${pct(last[i + 1])}</td><td>${pct(prior[i + 1])}</td><td>${prior[i + 1] == null ? "—" : signed(100 * (last[i + 1] - prior[i + 1]), 0)}</td></tr>`).join("")}</tbody></table></div></section></div>
  <section class="panel"><h2>2-year and 10-year yields</h2><p class="sub">Last 24 month ends, using the latest published date for an incomplete month</p>
@@ -606,6 +704,13 @@ function sources() {
  <div class="notes"><section class="panel prose"><h2>Coverage</h2>
  <p>${data.issuers.length} selected U.S. issuers. No official index membership, forecasts or recommendations. Company sites are curated links. Opening a chart or company news panel contacts TradingView. External headlines and potentially delayed prices are excluded from the snapshot and downloads. Shares outstanding use a single reported count from the latest financial filing cover page when available. The share date can differ from the statement date. This is a manually refreshed snapshot. Companies have different fiscal calendars.</p>
  <p><a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC EDGAR</a> provides consolidated US GAAP facts. The <a href="${data.sources.listing.url}">listing file</a> verifies tickers and CIKs. Submissions provide business addresses, SEC industry codes, the last eight current reports and acceptance times where available. Older records can have filing dates only. This history is unsuitable for point-in-time backtesting.</p>
+ ${
+   bonds
+     ? `<h3>Company bonds</h3>
+ <p>${bondSource("fund", "SEC Form N-PORT")} lists the Vanguard Total Bond Market Index Fund’s holdings on ${day(bonds.asOf)}. Overview shows up to six USD fixed-rate bonds per issuer, earliest maturities first. The full sample is available under Details or View all. Bars start at zero and share a scale within each issuer. Coupon rates are contractual. They do not measure market yields. The holdings exclude other issues and can change.</p>
+ <p>Subsidiary issuers are identified for ${bondSource("LIN", "Linde")} and ${bondSource("SLB", "SLB")}. ${bondSource("TSLA", "Tesla’s Note 8")} supplies group totals and ranges for its asset-backed notes. <a download href="bonds.json">Download bond data ↓</a></p>`
+     : ""
+ }
  <p><a href="https://home.treasury.gov/treasury-daily-interest-rate-xml-feed">U.S. Treasury</a> provides ${data.rates.length} daily par yield curves. Download annual XML ${Object.keys(
    data.sources,
  )
@@ -688,6 +793,8 @@ function render() {
       '<p class="warn">Historical snapshot · More than seven days old. Check the source dates.</p>',
     );
   if (view === "overview") {
+    const showBonds = $("#showBonds");
+    if (showBonds) showBonds.onclick = () => $("#bondDetails").showModal();
     $("#industry").value = state.industry;
     $("#industry").onchange = (e) => {
       state.industry = e.target.value;
@@ -749,13 +856,19 @@ main.onclick = (e) => {
     }
   }
 };
-fetch("snapshot.json", { cache: "no-cache" })
-  .then((response) => {
-    if (!response.ok) throw Error("Snapshot unavailable");
-    return response.json();
-  })
-  .then((payload) => {
+async function loadJSON(file) {
+  const response = await fetch(file, { cache: "no-cache" });
+  if (!response.ok) throw Error("Snapshot unavailable");
+  return response.json();
+}
+// A missing bond file must never take the financial statements offline.
+Promise.all([
+  loadJSON("snapshot.json"),
+  loadJSON("bonds.json").catch(() => null),
+])
+  .then(([payload, debt]) => {
     data = payload;
+    bonds = debt;
     $("#stamp").textContent = "Snapshot · " + day(data.asOf);
     render();
     window.onhashchange = () => {
