@@ -6,6 +6,12 @@ Run commands from Aegis-GitHub/aegis-capital with Python 3.12. See [OPERATIONS.m
 
 [AGENTS.md](AGENTS.md) now defines the sprint format, resource limits, authorization rules and two-attempt blocker policy. This documentation update changes no runtime behavior. Verification covers the Markdown changes and local link targets. The offline application suite was skipped because only instructions and handoff text changed.
 
+## Private Finnhub ingestion
+
+Implemented the opt-in [Finnhub CLI](FINNHUB.md) for mapped US quotes, profiles, 52-week ranges and incremental premium daily candles. The adapter uses the existing source registry, writer lock, DuckDB catalog and bronze/silver storage. SEC statements and public exports are unchanged.
+
+Verified with 22 targeted tests and 70 passing tests in the full offline suite (141 dependency warnings). Ruff passed. Mock responses and synthetic fixtures covered authentication, throttling, entitlement gates, missing and stale data, duplicate and invalid observations, cache reuse and incremental storage. A two-symbol dry run required no key. No live API calls, paid usage, deployment or universe download. Account access and redistribution rights remain unverified. Historical split revisions require separate reconciliation. Start with `uv run --offline aegis finnhub IBM --dry-run`.
+
 ## Verified
 
 - The public Overview shows issuer bonds by maturity and fixed coupon for 55 companies, and separately labeled asset-backed note groups for Tesla. The Treasury page compares two dates with grouped bars across 11 maturities. The historical chart and statement snapshot are unchanged. See the [bond methodology](METHODOLOGY.md#company-bond-sample) for coverage and refresh instructions.

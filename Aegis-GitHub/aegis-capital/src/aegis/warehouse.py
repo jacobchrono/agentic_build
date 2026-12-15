@@ -18,6 +18,14 @@ KEYS = {
 }
 
 
+FINNHUB_KEYS = {
+    "finnhub_daily": "security,session",
+    "finnhub_quote": "security,source_at",
+    "finnhub_profile": "security,retrieved_at",
+    "finnhub_metrics": "security,retrieved_at",
+}
+
+
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -32,6 +40,16 @@ def init(db):
 
 
 def load(db: duckdb.DuckDBPyConnection, root: Path, frames: dict) -> str:
+    return _store(db, root, frames, KEYS, demo=True)
+
+
+def load_finnhub(db, root: Path, kind: str, frame) -> str:
+    """Keep private batches separate from complete demo snapshots and marts."""
+    name = f"finnhub_{kind}"
+    return _store(db, root, {name: frame}, {name: FINNHUB_KEYS[name]})
+
+
+def _store(db, root, frames, keys, *, demo=False):
     init(db)
     raw = json.dumps(
         {
@@ -51,24 +69,31 @@ def load(db: duckdb.DuckDBPyConnection, root: Path, frames: dict) -> str:
         return sid
     db.begin()
     try:
-        check_prices(frames["fact_price_daily"])
-        facts = frames["fact_financial_normalized"]
-        if (
-            facts.isna().any().any()
-            or ((facts.assets - facts.liabilities - facts.equity).abs() > 0.001).any()
-        ):
-            raise ValueError("balance sheet")
+        if "finnhub_daily" in frames:
+            check_prices(frames["finnhub_daily"])
+        if demo:
+            check_prices(frames["fact_price_daily"])
+            facts = frames["fact_financial_normalized"]
+            if (
+                facts.isna().any().any()
+                or (
+                    (facts.assets - facts.liabilities - facts.equity).abs() > 0.001
+                ).any()
+            ):
+                raise ValueError("balance sheet")
         silver = root / "silver" / sid
         silver.mkdir(parents=True, exist_ok=True)
-        for name, key in KEYS.items():
+        for name, key in keys.items():
             frame = frames[name]
             frame.to_parquet(silver / (name + ".parquet"), index=False)
             db.register("incoming", frame)
             db.execute(
                 f"create table if not exists {name} as select *, '' as snapshot from incoming limit 0"
             )
+            # Daily sessions and quote events are unique across incremental batches.
+            index = f"snapshot,{key}" if demo else key
             db.execute(
-                f"create unique index if not exists pk_{name} on {name}(snapshot,{key})"
+                f"create unique index if not exists pk_{name} on {name}({index})"
             )
             db.execute(
                 f"insert into {name} by name select *, ? as snapshot from incoming",

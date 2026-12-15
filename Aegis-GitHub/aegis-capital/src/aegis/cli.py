@@ -1,13 +1,20 @@
 import argparse
 import shutil
+import sys
 from pathlib import Path
 
 import duckdb
 
 
 def main():
+    if sys.argv[1:2] == ["finnhub"]:
+        from .finnhub import main as finnhub_main
+
+        return finnhub_main(sys.argv[2:])
+
     p = argparse.ArgumentParser(
-        description="Aegis | local research and public filing data"
+        description="Aegis | local research and public filing data",
+        epilog="Private market data: aegis finnhub --help",
     )
     p.add_argument("command", choices=["doctor", "demo", "init-db", "public-snapshot"])
     mode = p.add_mutually_exclusive_group()

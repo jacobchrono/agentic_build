@@ -9,6 +9,12 @@ REGISTRY = pd.DataFrame(
     [
         ("SYNTHETIC", "ACI", "all demo fields", "internal draft"),
         ("EDGAR", "SEC", "companyfacts", "disabled"),
+        (
+            "Finnhub",
+            "Finnhub",
+            "US quotes, profiles, metrics, daily OHLCV",
+            "private opt-in",
+        ),
         ("Market", "operator", "daily OHLCV", "disabled"),
         ("Macro", "operator", "vintage observations", "disabled"),
         ("Membership", "operator", "dated constituents", "disabled"),
