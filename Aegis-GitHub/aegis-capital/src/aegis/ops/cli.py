@@ -11,8 +11,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from ..public_sources import ISSUERS
-from .coverage import available, build
+from .coverage import available
 from .evidence import packet, price_evidence
+from .onboarding import configure, execute
 from .store import Store
 
 
@@ -60,12 +61,7 @@ def main():
     p = argparse.ArgumentParser(prog="aegis-ops")
     sub = p.add_subparsers(dest="command", required=True)
     coverage = sub.add_parser("coverage")
-    coverage.add_argument(
-        "--roster", type=Path, help="Authorized single-column symbol CSV"
-    )
-    coverage.add_argument(
-        "--online", action="store_true", help="Refresh public SEC data"
-    )
+    configure(coverage)
     s = sub.add_parser("submit")
     s.add_argument("symbol", choices=sorted(set(ISSUERS) | available()))
     s.add_argument("--kind", choices=["daily", "weekly", "quarterly"], default="weekly")
@@ -84,7 +80,11 @@ def main():
     a.add_argument("sha256")
     args = p.parse_args()
     if args.command == "coverage":
-        print(json.dumps(build(args.roster, args.online), indent=2))
+        try:
+            result = execute(args)
+        except (ValueError, OSError, RuntimeError) as exc:
+            p.error(str(exc))
+        print(json.dumps(result, indent=2))
         return
     db = database()
     if args.command == "serve":

@@ -6,6 +6,12 @@ Run commands from Aegis-GitHub/aegis-capital with Python 3.12. See [OPERATIONS.m
 
 [AGENTS.md](AGENTS.md) now defines the sprint format, resource limits, authorization rules and two-attempt blocker policy. This documentation update changes no runtime behavior. Verification covers the Markdown changes and local link targets. The offline application suite was skipped because only instructions and handoff text changed.
 
+## Private constituent onboarding
+
+[Import and refresh instructions](OPERATIONS.md#dated-index-rosters) cover the dated Membership CSV, snapshot IDs, optional market inputs, batch recovery and coverage report. The existing private coverage CLI now joins stable security IDs to SEC issuers, validates statements and quarantines failures. No public files changed. No official roster was supplied or verified.
+
+Verified with 39 targeted tests, the full offline suite (90 passed, 141 dependency warnings), Ruff and a one-record offline CLI smoke test using synthetic membership. Tests covered the 56 published companies, a 550-row synthetic roster, an interrupted batch, two share classes sharing one CIK, a broken balance sheet and mocked Finnhub quotes. No live provider calls, deployment or index-wide download. Production roster quality, historical delisting returns, vendor entitlements and actual index coverage remain unverified. Reproduce with `uv run --offline pytest -q tests/test_onboarding.py`.
+
 ## Independent committee review
 
 Implemented committee-4 in the existing private SDK workflow. Roles cite their own tool results. The first challenge is blind to proposed conclusions. The record preserves dissent, the original and challenged findings, the requested revision, newly cited evidence and its justification. The verifier rechecks citations, blind context, policy and vetoes. Role-specific models are optional. See [operator instructions, evaluation and limits](OPERATIONS.md#independent-research-and-review).

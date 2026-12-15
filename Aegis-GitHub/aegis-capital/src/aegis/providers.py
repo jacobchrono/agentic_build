@@ -5,6 +5,18 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+MEMBERSHIP = [
+    "security",
+    "issuer",
+    "ticker",
+    "index_id",
+    "effective",
+    "until",
+    "available_at",
+    "provider",
+    "confidence",
+]
+
 REGISTRY = pd.DataFrame(
     [
         ("SYNTHETIC", "ACI", "all demo fields", "internal draft"),
@@ -26,11 +38,14 @@ REGISTRY = pd.DataFrame(
 def load_local(path: Path, kind: str, *, authorized: bool = False) -> pd.DataFrame:
     if not authorized:
         raise PermissionError("Internal use rights required")
-    required = {
-        "Market": "security session available_at open high low close adjusted volume currency",
-        "Membership": "security issuer ticker index_id effective until available_at provider confidence",
-        "Macro": "series observation vintage available_at value unit",
-    }[kind].split()
+    required = (
+        MEMBERSHIP
+        if kind == "Membership"
+        else {
+            "Market": "security session available_at open high low close adjusted volume currency",
+            "Macro": "series observation vintage available_at value unit",
+        }[kind].split()
+    )
     frame = (
         pd.read_parquet(path)
         if path.suffix == ".parquet"

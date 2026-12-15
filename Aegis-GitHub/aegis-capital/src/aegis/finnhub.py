@@ -42,12 +42,13 @@ class FeedError(RuntimeError):
 
 
 class Finnhub:
-    def __init__(self, client: httpx.Client):
+    def __init__(self, client: httpx.Client, *, issuers=ISSUERS):
+        self.issuers = issuers
         self.client = client
         self.next_call = 0.0
 
     def fetch(self, kind, symbol, params, *, candles_authorized=False):
-        if symbol not in ISSUERS:
+        if symbol not in self.issuers:
             raise FeedError("unknown ticker")
         if kind == "daily" and not candles_authorized:
             raise FeedError("daily candles require authorization")
@@ -127,11 +128,11 @@ def timestamp(value):
     return pd.Timestamp(value, unit="s", tz="UTC")
 
 
-def normalize(kind, symbol, data, retrieved, sessions=None):
+def normalize(kind, symbol, data, retrieved, sessions=None, *, issuers=ISSUERS):
     """Allowlist fields. Never guess a source date for an undated snapshot."""
     if not data or data.get("s") == "no_data":
         raise PriceError("missing observations")
-    if symbol not in ISSUERS or any(
+    if symbol not in issuers or any(
         data.get(k, symbol) != symbol for k in ("ticker", "symbol")
     ):
         raise PriceError("ticker mismatch")
@@ -224,7 +225,7 @@ def normalize(kind, symbol, data, retrieved, sessions=None):
         frame["source_at"] = pd.Series([pd.NaT], dtype="datetime64[us, UTC]")
     return frame.assign(
         security=symbol,
-        cik=ISSUERS[symbol][0],
+        cik=issuers[symbol][0],
         provider="Finnhub",
         endpoint=ENDPOINTS[kind],
         currency="USD",
@@ -273,11 +274,12 @@ def missing_windows(db, symbol, since, stamp):
         i = end
 
 
-def refresh(db, root, feed, kind, symbol, since, authorized):
+def refresh(db, root, feed, kind, symbol, since, authorized, *, quiet=False):
     """A null feed plans requests without database writes or credentials."""
     stamp = now()
     previous = None
-    if kind not in ENDPOINTS or symbol not in ISSUERS:
+    issuers = feed.issuers if feed else ISSUERS
+    if kind not in ENDPOINTS or symbol not in issuers:
         raise PriceError("unknown dataset or ticker")
     if kind == "daily":
         windows = missing_windows(db, symbol, since, stamp)
@@ -286,11 +288,12 @@ def refresh(db, root, feed, kind, symbol, since, authorized):
         table = "finnhub_" + kind
         if db is not None and table in db.execute("show tables").df().name.values:
             previous = db.execute(
-                f"select retrieved_at,source_at from {table} where security=? order by retrieved_at desc limit 1",
-                [symbol],
+                f"select retrieved_at,source_at from {table} where security=? and cik=? order by retrieved_at desc limit 1",
+                [symbol, issuers[symbol][0]],
             ).fetchone()
             if previous and pd.Timedelta(0) <= stamp - previous[0] < TTL[kind]:
-                print(symbol, kind, "cached")
+                if not quiet:
+                    print(symbol, kind, "cached")
                 return
     planned = False
     for sessions in windows:
@@ -312,15 +315,17 @@ def refresh(db, root, feed, kind, symbol, since, authorized):
             )
             continue
         data = feed.fetch(kind, symbol, params, candles_authorized=authorized)
-        frame = normalize(kind, symbol, data, now(), sessions)
+        frame = normalize(kind, symbol, data, now(), sessions, issuers=issuers)
         if kind == "quote" and previous:
             if frame.source_at.iloc[0] < previous[1]:
                 raise PriceError("out-of-order quote")
             if frame.source_at.iloc[0] == previous[1]:
-                print(symbol, kind, "duplicate event skipped")
+                if not quiet:
+                    print(symbol, kind, "duplicate event skipped")
                 continue
         load_finnhub(db, root, kind, frame)
-        print(symbol, kind, "stored", len(frame))
+        if not quiet:
+            print(symbol, kind, "stored", len(frame))
     if not planned:
         print(symbol, kind, "up to date")
 

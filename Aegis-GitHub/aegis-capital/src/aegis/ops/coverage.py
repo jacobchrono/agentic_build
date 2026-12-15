@@ -86,7 +86,7 @@ def urls(symbol, cik):
     }
 
 
-def read(root, key, url, online=False):
+def read(root, key, url, online=False, *, verify_only=False):
     """Recheck the exact uncompressed source bytes on every local rebuild."""
     data = root / (key + ".json.gz")
     ref = root / (key + ".ref")
@@ -98,8 +98,12 @@ def read(root, key, url, online=False):
             "sha256": hashlib.sha256(body).hexdigest(),
         }
         parsed = json.loads(body)
-        data.write_bytes(gzip.compress(body, mtime=0))
-        ref.write_text(encode(meta))
+        tmp = data.with_suffix(".part")
+        tmp.write_bytes(gzip.compress(body, mtime=0))
+        tmp.replace(data)
+        tmp = ref.with_suffix(".tmp")
+        tmp.write_text(encode(meta))
+        tmp.replace(ref)
         return parsed, meta
     with gzip.open(data, "rb") as stream:
         body = stream.read(MAX_BYTES + 1)
@@ -110,7 +114,7 @@ def read(root, key, url, online=False):
         or meta["sha256"] != hashlib.sha256(body).hexdigest()
     ):
         raise ValueError("Source integrity failure")
-    return json.loads(body), meta
+    return (None if verify_only else json.loads(body)), meta
 
 
 def normalize(symbol, cik, sub, facts, cutoff):
@@ -189,8 +193,14 @@ def build(roster=None, online=False):
 
 
 def available():
+    from .onboarding import private_index
+
     index = directory() / "coverage.json"
-    return set(json.loads(index.read_bytes())["available"]) if index.exists() else set()
+    legacy = (
+        set(json.loads(index.read_bytes())["available"]) if index.exists() else set()
+    )
+    index = private_index()
+    return (legacy - set(index.get("blocked", []))) | set(index["symbols"])
 
 
 def load(symbol):
@@ -200,6 +210,11 @@ def load(symbol):
             r"[A-Z][A-Z0-9-]{0,9}", symbol
         ):
             raise ValueError("Unverified private candidate")
+        from . import onboarding
+
+        entry = onboarding.private_index()["symbols"].get(symbol)
+        if entry:
+            return onboarding.load(symbol, entry)
         record = json.loads((root / "coverage.json").read_bytes())["available"][symbol]
         issuer, refs, stamp = candidate(symbol, root, *read(root, "listing", LISTING))
         if refs != record["sources"] or issuer["cik"] != record["cik"]:
