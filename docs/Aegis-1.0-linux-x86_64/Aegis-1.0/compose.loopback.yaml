@@ -1,0 +1,5 @@
+# Explicit Linux opt-in for a trusted worker and a host-only model at 127.0.0.1:8124.
+# This grants access to the host network. No inbound worker port is required.
+services:
+  worker:
+    network_mode: host

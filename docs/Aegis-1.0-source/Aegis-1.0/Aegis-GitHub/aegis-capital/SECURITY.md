@@ -1,0 +1,21 @@
+Local internal drafts only. No live requests, paid models, external publication, PII or trading. Reject unknown sources, treat documents as inert, use fixed SQL and disable spreadsheet formula and link inference. Protect workspace and backups with OS access controls. Local hashes cannot defend against privileged tampering.
+
+Public exception authorized for official SEC and Treasury data only. The public-snapshot command requires explicit online selection or an existing input manifest. The static Pages root is docs only. Never include drafts, user information, or provider credentials. No model content is accepted for this surface.
+
+The authorized stock-data extension allows curated corporate links and an opt-in TradingView display. Only the chart wrapper in docs/quote.html permits the external loader, pinned by SHA-384 in quote.js. The vendor frame controls its own storage. Preserve attribution. When the vendor changes the script, inspect the official loader and verify its hash before updating the pin. Use the direct price link in the meantime. Never scrape, cache or send chart prices to the model.
+
+The separate aegis-research CLI accepts the read-only Alpha Vantage TIME_SERIES_DAILY endpoint for authorized private use or an authorized local CSV. API calls are opt-in. The demo uses the documented IBM example. Keep ALPHAVANTAGE_API_KEY in the environment only. Requests use HTTPS and reject redirects. Do not log request URLs. Confirm retention, commercial and redistribution rights independently. No vendor responses or private drafts belong in Git or Pages. Research outputs use a fixed ignored directory and autoescaped templates. Run offline CI without credentials.
+
+## Operations service
+
+Use a unique, random AEGIS_OPS_TOKEN with at least 32 characters and private TLS ingress. The service ignores the former owner-preview authentication bypass. Only the minimal health probe is anonymous. Protect SQLite, WAL, authorized CSVs, local HTML, trace downloads, backups and raw captures as confidential. Do not make data/ writable to untrusted users. Review downloaded text as untrusted input. A hash detects accidental changes but cannot authenticate a compromised host. Rotate any provider credentials shared in messaging. Keep SDK tracing off and apply provider data-retention and licensing rules before enabling hosted models.
+
+In Compose only the worker receives the hosted model secret. Only the scheduler receives the optional quote credential. Keep both unset during local-only operation. Queue submission and scheduling can validate the explicit spending policy without a key. Worker startup independently requires a key, opt-in, positive budget and positive rates before it can start hosted inference. The default Compose web profile runs without inference or scheduling.
+
+## Offline release boundary
+
+The [source register](src/aegis/source_policy.csv) records methods, endpoints, dated policy observations and unresolved rights. See [release acceptance](../../ACCEPTANCE.md) for limits. The stable launcher forces offline mode, suppresses automatic package downloads and hosted credentials, and restricts web access to numeric loopback. The Python audit hook rejects non-loopback resolution and sockets, including UDP. The private dashboard refuses frames and disables widgets. Browser DNS prefetch is disabled by response header. External links deliberately opened by an operator leave this boundary.
+
+This controls the application. For isolation of native extensions, other processes, a separately managed model or the entire browser, also disconnect the machine or enforce deny-by-default host egress. Use a dedicated private OS account, trusted local files, a clean browser profile, encrypted storage and authenticated backups. Never place secrets in research inputs, model identifiers or reports.
+
+Outside the packaged launcher, a separately authorized developer checkout can opt in with `AEGIS_NETWORK=authorized` before import. This does not grant billing, provider or copyright permission. Reconfirm endpoint terms before enabling anything. Do not run tests in that mode. The dashboard served directly from GitHub Pages remains independent. Do not publish offline release archives or private data.

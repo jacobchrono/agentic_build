@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Aegis · Private company research</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f9;color:#122b41;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#0c2137;color:white;padding:15px 0;border-bottom:3px solid #16ad97}
+main,header div{max-width:1100px;padding:0 4%;margin:auto}
+header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b{font-size:22px;letter-spacing:-.5px}
+header span{color:#9be8d8;letter-spacing:1px;font-size:12px;text-transform:uppercase}
+h1,h2,h3,p,dl{margin:0}
+h1{letter-spacing:-.8px;font-size:30px}
+h2{font-size:20px;letter-spacing:-.35px}
+h3{font-size:16px;margin-top:12px}
+p{margin-top:6px}
+a{color:#1b54ac;text-decoration:none}
+a:hover{text-decoration:underline}
+small,.muted,dt,footer{font-size:13px;color:#51687c}
+select{font:inherit;border-radius:7px;padding:9px;max-width:100%;border:1px solid #bbcdda;background:white;color:#17448a}
+section,.pane{padding:19px 22px;background:white;border-radius:12px;border:1px solid #d8e3ec;margin:15px 0;min-width:0}
+.lead{margin:26px 0 18px}
+.tag{font-weight:650;color:#036758;background:#e5f7f2;font-size:13px;border-radius:6px;padding:4px 10px}
+.grid,dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.grid section{margin:0}
+dl{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px}
+dd{margin:3px 0 0;font-weight:680;font-size:23px;letter-spacing:-.4px}
+.note{border-left:3px solid #c58932;padding:7px 13px;background:#fff9ec;margin:14px 0}
+summary{cursor:pointer;color:#1b54ac;font-weight:600}
+details{margin-top:13px}
+.links{display:flex;gap:10px 17px;flex-wrap:wrap;font-size:13px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px}
+td,th{padding:7px 5px;border-bottom:1px solid #dae4ee}
+td:first-child,th:first-child{text-align:left}
+th{font-weight:500;font-size:12px;color:#526b80}
+.scroll{overflow:auto}
+svg{width:100%;display:block}
+.plot{align-self:center}
+footer{padding:10px 0 30px}
+code{overflow-wrap:anywhere}
+@media(max-width:750px){.grid{grid-template-columns:1fr}dl{grid-template-columns:1fr 1fr}h1{font-size:25px}section,.pane{padding:16px}dd{font-size:20px}select{width:100%}table{font-size:12px}.lead{margin-top:14px}}
+</style>
+</head>
+<body>
+<header><div><b>Aegis</b><a style="color:white;font-size:13px" href="" download="Aegis-Private-Research-{{ asof }}.html">Save private copy ↓</a><span>Private draft &nbsp; / &nbsp; Research only</span></div></header>
+<main>
+<div class="row lead">
+ <div><h1>Company research</h1>
+ <p class="muted">{{ rows|length }} companies &nbsp;·&nbsp; {{ count }} with price forecasts &nbsp;·&nbsp; Filing snapshot {{ asof }}</p></div>
+ <select id="picker" aria-label="Company">
+ {% for row in rows %}<option value="{{ row.c.symbol }}">{{ row.c.symbol }}{% if row.c.symbol != row.c.name %} · {{ row.c.name }}{% endif %}{% if row.model %} · models{% endif %}</option>{% endfor %}
+ </select>
+</div>
+<p class="muted">Preliminary operating review only. Valuation, corporate actions and analyst review are outstanding. No buy or sell recommendation.</p>
+{% macro percent(v) %}{{ '%.2f%%'|format(v) if v is number else '—' }}{% endmacro %}
+{% macro usd(v) %}{{ '$%.2f'|format(v) }}{% endmacro %}
+{% for row in rows %}
+{% set c=row.c %}{% set r=row.review %}{% set f=row.model %}{% set q=c.quarterly[-1] %}{% set t=c.ttm %}
+<article id="{{ c.symbol }}" {% if not loop.first %}hidden{% endif %}>
+<section>
+ <div class="row"><h2>{{ c.name }}{% if c.name != c.symbol %} &nbsp;·&nbsp; {{ c.symbol }}{% endif %}</h2><span class="tag">{{ r.label }}</span></div>
+ <p class="muted">{{ c.sector }} &nbsp; / &nbsp; Latest quarter ended {{ q.end }} &nbsp; / &nbsp; Filed {{ q.filed }}</p>
+ <dl>
+ <div><dt>Quarterly sales YoY</dt><dd>{{ percent(q.get('salesGrowth')) }}</dd></div>
+ <div><dt>Trailing sales YoY</dt><dd>{{ percent(t.get('salesGrowth')) }}</dd></div>
+ <div><dt>Trailing net margin</dt><dd>{{ percent(t.get('profitMargin')) }}</dd></div>
+ <div><dt>Margin change YoY</dt><dd>{{ '%+.2f pp'|format(t.marginChange) if 'marginChange' in t else '—' }}</dd></div>
+ </dl>
+ <details><summary>SEC evidence and definitions</summary>
+ <p class="links">{% for item in row.evidence %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.label }} →</a>{% endfor %}</p>
+ <p class="muted">Trailing figures sum four consecutive fiscal quarters. Net margin divides net income by revenue. YoY compares with the prior year. A dash flags missing, amended or incomparable data. Some fourth quarters use annual less nine-month totals. Review the original filings and amendments.</p>
+ <a href="https://www.sec.gov/edgar/browse/?CIK={{ c.cik }}" target="_blank" rel="noopener">All SEC filings →</a></details>
+</section>
+<div class="grid">
+<section><h2>Operating trend</h2><p>{{ r.case }}</p><p>{{ r.watch }}</p></section>
+<section><h2>What to check next</h2><p>{{ r.test }}</p><p>{{ r.question }}</p></section>
+</div>
+<section class="articles">
+<div class="row"><h2>Company news</h2><a target="_blank" rel="noopener noreferrer" href="{{ row.news_url }}">Google News →</a></div>
+{% if row.articles %}
+{% for item in row.articles %}
+<p><a target="_blank" rel="noopener noreferrer" href="{{ item.link }}">{{ item.title }}</a>
+<br><small>{{ item.publisher }} · {{ item.published.strftime('%d %b %Y %H:%M UTC') }}</small></p>
+{% endfor %}
+<p class="muted">Google News RSS · Personal, non-commercial feed reader. Search results may include opinion or incidental mentions. Excluded from model and agent inputs.</p>
+{% else %}<p class="muted">No personal feed included. Open the link for current coverage.</p>{% endif %}
+</section>
+<section class="forecast">
+{% if f %}
+{% set last=f.path[-1] %}{% set chart=row.chart %}
+<div class="row"><h2>Five-session price experiment</h2><span class="muted">{{ f.method }}</span></div>
+<p class="muted">{{ f.source }} &nbsp;·&nbsp; 100 raw USD closes from {{ f.first }} through {{ f.asOf }}</p>
+<dl>
+<div><dt>Last close</dt><dd>{{ usd(f.last) }}</dd></div><div><dt>{{ last.date }} median</dt><dd>{{ usd(last.median) }}</dd></div>
+<div><dt>95% lower bound</dt><dd>{{ usd(last.lower) }}</dd></div><div><dt>95% upper bound</dt><dd>{{ usd(last.upper) }}</dd></div>
+</dl>
+<p class="note">Five-session mean absolute error was <b>{{ usd(f.mae) }}</b> for {{ f.method }} and <b>{{ usd(f.baselineMae) }}</b> for the last close. {% if f.mae >= f.baselineMae %}{{ f.method }} failed to improve on the simpler benchmark.{% else %}{{ f.method }} had smaller errors in this sample.{% endif %} Six historical checks are insufficient to establish predictive value.</p>
+<div class="scroll"><table><thead><tr><th>Specification</th><th>Day 5 median</th><th>95% interval</th><th>Mean absolute error</th></tr></thead>
+<tbody>{% for trial in f.trials %}{% set d=trial.path[-1] %}<tr><td>{{ trial.method }}</td><td>{{ usd(d.median) }}</td><td>{{ usd(d.lower) }} – {{ usd(d.upper) }}</td><td>{{ usd(trial.mae) }}</td></tr>{% endfor %}
+<tr><td>Unchanged price</td><td>{{ usd(f.last) }}</td><td>—</td><td>{{ usd(f.baselineMae) }}</td></tr></tbody></table></div>
+<p class="muted">Simple moving averages · 20 sessions {{ usd(f.sma20) }} · 50 sessions {{ usd(f.sma50) }}. {% if f.failures %}Unstable fits withheld for {{ f.failures|join(', ') }}.{% endif %} The chart below shows {{ f.method }}.</p>
+<div class="grid">
+<div class="plot">
+<small>{{ usd(chart.high) }}</small>
+<svg viewBox="-3 0 623 150" role="img" aria-label="Recent 40 closing prices and five projected medians with a model interval">
+<path stroke="#d5e1ec" d="M0 11H616 M0 75H616 M0 139H616"/>
+<polygon points="{{ chart.range }}" fill="#acdcca"/>
+<polyline points="{{ chart.actual }}" stroke="#235dbd" stroke-width="3" fill="none"/>
+<path d="M546 4V149" stroke="#698295" stroke-dasharray="4 4"/>
+<polyline points="{{ chart.projection }}" stroke="#006554" stroke-width="3" fill="none"/>
+</svg>
+<small>{{ usd(chart.low) }} &nbsp; · &nbsp; 40 closes in blue. Forecast and 95% interval in green.</small></div>
+<div class="scroll"><table><thead><tr><th>Session</th><th>Low</th><th>Median</th><th>High</th></tr></thead><tbody>
+{% for d in f.path %}<tr><td>{{ d.date }}</td><td>{{ usd(d.lower) }}</td><td>{{ usd(d.median) }}</td><td>{{ usd(d.upper) }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+<details><summary>Walk-forward results and assumptions</summary>
+<p>Each fit uses only data through the origin. The benchmark holds the last close constant. Errors compare the fifth predicted close with the actual close in each non-overlapping window.</p>
+<div class="scroll"><table><thead><tr><th>Origin</th><th>Target</th><th>{{ f.method }}</th><th>Last close</th><th>Actual</th></tr></thead><tbody>
+{% for fold in f.folds %}<tr><td>{{ fold.through }}</td><td>{{ fold.target }}</td><td>{{ usd(fold.model) }}</td><td>{{ usd(fold.baseline) }}</td><td>{{ usd(fold.actual) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>ARIMA uses log prices and zero drift. AR and MA use daily log returns without a constant. Each price interval accounts for correlations among future returns. Median estimates and pointwise intervals assume Gaussian innovations. They omit corporate actions, news, dividends and parameter uncertainty. Unadjusted prices can move mechanically. Do not interpret this as fair value or total return.</p>
+<p class="muted">Price input SHA-256 <code>{{ f.hash }}</code></p>
+</details>
+{% else %}
+<h2>Price forecast withheld</h2><p>{{ row.status }}</p>
+<p class="muted">The model needs 100 consecutive closed market sessions. Public chart values are excluded.</p>
+{% endif %}
+</section>
+</article>
+{% endfor %}
+<footer>Review v1 · Generated {{ stamp }} · No suitability assessment. Conflicts information was not provided. For private use only.
+<details><summary>Research rules and audit trail</summary>
+<p>First resolve missing comparisons. Flag trailing losses before comparing the signs of revenue growth and net margin change. Zero counts as no improvement. Quarterly growth is compared with the overlapping trailing period. Free cash flow equals operating cash flow less capital spending. This screen omits valuation and cannot establish expected returns.</p>
+<p>Filing snapshot SHA-256 <code>{{ digest }}</code></p></details></footer>
+</main>
+<script>
+const picker = document.getElementById('picker');
+function showCompany() {
+ for (const article of document.querySelectorAll('article')) article.hidden = article.id !== picker.value;
+}
+picker.addEventListener('change', showCompany);
+showCompany();
+</script>
+</body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Compare company financial statements and bond coupons from SEC filings, plus daily U.S. Treasury par yields."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'"
+    />
+    <title>Aegis | Capital Intelligence</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="mark.svg" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#overview"
+          ><img width="36" height="36" src="mark.svg" alt="" /><span
+            >Aegis <small>Capital Intelligence</small></span
+          ></a
+        >
+        <nav aria-label="Research views">
+          <a href="#overview">Overview</a><a href="#financials">Financials</a
+          ><a href="#treasury">Treasury</a><a href="#sources">Sources</a>
+        </nav>
+        <div id="stamp"></div>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <p role="status">Loading public filing data…</p>
+    </main>
+    <footer class="wrap">
+      <span
+        >SEC EDGAR &nbsp; / &nbsp; U.S. Treasury &nbsp; · &nbsp; Selected
+        issuers only. No investment recommendations.</span
+      ><a href="#sources">Data notes and coverage ↗</a>
+    </footer>
+    <noscript
+      >Enable JavaScript or
+      <a href="snapshot.json">download the underlying data</a>.</noscript
+    >
+  </body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research library · Aegis</title><link rel="icon" href="/market/mark.svg">
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<header class="library-head"><div class="brand">Aegis</div><div class="product">Offline Stable · 1.0</div>
+<a href="/">Operations Center</a><a href="/market/">Dashboard</a><a href="/draft">Research draft</a><a href="/api/status">System status</a></header>
+<main class="library">
+<small>PRIVATE RESEARCH &nbsp; / &nbsp; HISTORICAL DATA</small>
+<h1>Research library</h1>
+<p>Financial snapshot {{ data.as_of[:10] }} · Checked {{ data.checked }} · {{ data.scope }}</p>
+{% if data.snapshot_stale_or_future or data.treasury.stale_or_future %}<p class="warn">Evidence is stale or future-dated. Review dates before use.</p>{% endif %}
+<div class="library-stats">
+<a href="/market/#financials"><b>{{ data.issuer_count }} issuers</b> {{ data.annual_records }} annual records · {{ data.quarters }} quarters</a>
+<a href="/market/#treasury"><b>{{ data.treasury.count }} yield curves</b>US Treasury through {{ data.treasury.last }}</a>
+<a href="/market/#overview"><b>Corporate bonds</b>SEC sample dated {{ data.bond_sample }}</a>
+<a href="/api/coverage"><b>{{ data.with_market_prices }} priced issuers</b>Private warehouse · Coverage JSON</a>
+</div>
+{% if result %}
+<section class="library-card"><h2>{{ result.symbol }} · Financial calculations</h2>
+<p>{{ result.valuation_date|default(result.assumptions.cutoff) }} · {{ result.scope }}{% if result.symbol=="SIM" %} · Synthetic example{% endif %}</p>
+{% if result.restriction %}<p>{{ result.restriction }}</p>{% endif %}
+{% if result.price_experiment %}<details><summary>Separate price experiment</summary><pre>{{ result.price_experiment|tojson(indent=2) }}</pre></details>{% endif %}
+<div class="library-table"><table><thead><tr><th>Calculation and evidence</th><th>Result</th><th>Unit</th></tr></thead><tbody>
+{% for name,row in result.calculations.items() %}
+<tr><td><details><summary>{{ name }}</summary><pre>{{ row|tojson(indent=2) }}</pre></details></td>
+<td>{{ row.value if row.value is not none else 'Unavailable' }}</td><td>{{ row.units }}</td></tr>{% endfor %}
+</tbody></table></div><a href="/library">Return to coverage</a></section>
+{% endif %}
+{% if saved %}<section class="library-card"><h2>Saved calculations</h2>
+{% for name in saved %}<a href="/library?saved={{ name }}">{{ name.split('-')[0] }} · {{ name[-69:-61] }}{% if name.startswith("SIM-") %} · Synthetic{% endif %}</a> &nbsp; {% endfor %}</section>{% endif %}
+<section class="library-card"><h2>Statement coverage</h2>
+<p>Choose a ticker for its deterministic calculations. Expand a calculation to inspect its inputs, formula and evidence. No live pricing or advice.</p>
+<div class="library-table"><table><thead><tr><th>Ticker</th><th>Company</th><th>Annual periods</th><th>Latest quarter</th><th>Checks</th><th>Missing or flagged</th></tr></thead><tbody>
+{% for row in data.issuers %}<tr><td><a href="/library?symbol={{ row.symbol }}">{{ row.symbol }}</a></td><td>{{ row.company }}</td><td>{{ row.annual[0] }} – {{ row.annual[-1] }}</td><td>{{ row.quarterly[-1] }}</td><td>{{ row.reconciliation }}</td><td>{{ row.missing_or_flagged|join(", ")|replace("_"," ") or "None" }}</td></tr>{% endfor %}
+</tbody></table></div><p>{{ data.benchmarks }} {{ data.rights }}</p>
+</section></main></body></html>
