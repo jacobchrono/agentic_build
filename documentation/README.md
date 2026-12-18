@@ -1,5 +1,7 @@
 # Operator and developer guide
 
+Start a statement review with the [financial warehouse guide](data/FINANCIAL_WAREHOUSE.md). It covers offline inspection, schema, lineage, quality rules and isolated copies.
+
 New here? Read installation, the operating manual and the data map in order. Rehearse recovery before adding irreplaceable inputs. Review [Windows test results and symlink requirements](development/TESTING.md) before relying on a new installation. Commands assume a PowerShell terminal at the project root unless a step changes location.
 
 ## Subject ownership

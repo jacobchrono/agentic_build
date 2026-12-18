@@ -151,10 +151,8 @@ def submissions(symbol, payload, cutoff, *, cik=None):
     return result
 
 
-def extract(symbol, payload, filings, cutoff, *, cik=None):
-    """Group by original accession. Exclude comparative prior periods in later filings."""
-    if int(payload["cik"]) != int(cik or ISSUERS[symbol][0]):
-        raise ValueError("Company Facts CIK mismatch")
+def statement_tags(symbol):
+    """Shared concept candidates for source extraction and cached evidence review."""
     tags = FLOWS | STOCKS
     if symbol in PRODUCTIVE_ASSETS:
         tags["capex"] = "PaymentsToAcquireProductiveAssets"
@@ -193,6 +191,14 @@ def extract(symbol, payload, filings, cutoff, *, cik=None):
         tags["profit"] = "NetIncomeLossAvailableToCommonStockholdersBasic"
     if symbol in {"TGT", "TMO"}:
         tags["profitAlt"] = "NetIncomeLossAvailableToCommonStockholdersBasic"
+    return tags
+
+
+def extract(symbol, payload, filings, cutoff, *, cik=None):
+    """Group by original accession. Exclude comparative prior periods in later filings."""
+    if int(payload["cik"]) != int(cik or ISSUERS[symbol][0]):
+        raise ValueError("Company Facts CIK mismatch")
+    tags = statement_tags(symbol)
     stocks = tags.keys() - FLOWS.keys() - {"salesAlt", "profitAlt"}
     durations = (
         {"FY": 365, "Q2": 168, "Q3": 252}

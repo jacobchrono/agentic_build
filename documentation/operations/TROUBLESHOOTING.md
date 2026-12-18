@@ -1,5 +1,7 @@
 # Troubleshooting
 
+If a cutoff predates the available capture, locate a genuine earlier archive. For withheld trailing data, inspect `.\aegis.ps1 data quality PFE` with the affected symbol. Preserve a failed build and use a new private destination after [review](../data/FINANCIAL_WAREHOUSE.md).
+
 Use the project root and a private terminal. Avoid pasting full traces, environment dumps or private paths into public issues.
 
 | Symptom | Check and recovery |

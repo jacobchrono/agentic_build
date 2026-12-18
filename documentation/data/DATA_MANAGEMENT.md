@@ -1,5 +1,7 @@
 # Data map and authorized refresh
 
+Before refresh, [inspect the cached warehouse](FINANCIAL_WAREHOUSE.md) for coverage, exceptions and the incremental dry-run. The connected procedure below remains a full capture.
+
 The approved statement snapshot and bond sample live in [the website](../website/WEBSITE_MAINTENANCE.md). The launcher defaults to `$HOME\.aegis-offline`. All locations below are relative to that private home unless marked checkout. Treat every private file as sensitive and back up originals before changes.
 
 | Location | Authority and handling |

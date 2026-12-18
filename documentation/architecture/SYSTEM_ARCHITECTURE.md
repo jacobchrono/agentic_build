@@ -1,5 +1,7 @@
 # Source and runtime architecture
 
+The [review warehouse](../data/FINANCIAL_WAREHOUSE.md) normalizes the approved JSON in a separate DuckDB. The operational ledger and synthetic catalog stay independent. The new statement adapter is opt-in.
+
 One checkout owns the package and site. [Paths](../../src/aegis/paths.py) resolves the root from the installed editable source, independent of the shell. The two release wrappers served identical code and complicated relative paths. Build kits from the reviewed source instead. Keep the site beside the project so offline evidence and public views read the same bytes.
 
 | Responsibility | Start reading |

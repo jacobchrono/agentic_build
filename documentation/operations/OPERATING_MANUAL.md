@@ -1,5 +1,7 @@
 # Windows operating manual
 
+Before modeling, run `.\aegis.ps1 data status` and `.\aegis.ps1 data quality PFE`. Check the [warehouse guide](../data/FINANCIAL_WAREHOUSE.md) for company history, cutoff and private copy instructions.
+
 [Quick reference](QUICK_REFERENCE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Guide index](../README.md)
 
 ## 1. Open the right checkout

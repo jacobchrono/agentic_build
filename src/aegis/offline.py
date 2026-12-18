@@ -77,7 +77,7 @@ def main():
         "status",
     ):
         actions.add_parser(name)
-    for name in ("value", "ops"):
+    for name in ("value", "ops", "data"):
         actions.add_parser(name, add_help=False).add_argument(
             "args", nargs=argparse.REMAINDER
         )
@@ -92,13 +92,17 @@ def main():
     restore.add_argument("destination", type=Path)
     args = (
         parser.parse_args()
-        if sys.argv[1:2] not in (["value"], ["ops"])
+        if sys.argv[1:2] not in (["value"], ["ops"], ["data"])
         else argparse.Namespace(command=sys.argv[1], args=sys.argv[2:])
     )
     if not network.OFFLINE:
         parser.error("Offline profile required")
     cmd = args.command
     try:
+        if cmd == "data":
+            from .data_cli import run
+
+            return run(args.args)
         if cmd == "restore":
             outside_project(args.destination)
             print(

@@ -2,6 +2,7 @@ $ErrorActionPreference = 'Stop'
 if (!$args.Count -or $args[0] -in @('help','--help','-h')) {
     Write-Output @"
 Aegis | local research only
+data status | data --help    inspect frozen financial evidence offline
 dashboard                    cached website at http://127.0.0.1:8000 (Ctrl+C)
 doctor | inventory           private health checks | read-only coverage
 start | health | status | stop   private console on port 3000 (foreground)

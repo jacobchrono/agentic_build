@@ -1,5 +1,7 @@
 # Aegis Capital Intelligence
 
+From the checkout, run `.\aegis.ps1 data status` for [offline financial coverage, missing fields and lineage](documentation/data/FINANCIAL_WAREHOUSE.md).
+
 A local investment research workbench maintained by Jacob Clement. Aegis connects reported earnings to cash flow, filing evidence and borrowing conditions. An analyst can investigate a company, identify missing assumptions and save a private research draft for human review.
 
 **Functional prototype · Research only.** No live orders, custody or investment advice. Historical coverage is selective and does not establish index membership, current valuation or investment performance.

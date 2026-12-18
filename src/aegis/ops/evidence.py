@@ -6,6 +6,7 @@ import re
 from datetime import UTC, datetime
 
 from ..company import trailing
+from ..financial import evidence_status
 from ..paths import SNAPSHOT
 from ..public_data import ACCESSION, iso
 from ..public_sources import ISSUERS, endpoints
@@ -77,6 +78,7 @@ def packet(symbol, snapshot=SNAPSHOT, price=None):
         "sic": issuer["profile"].get("sic"),
         "industry": issuer["profile"].get("industry"),
         "ttm": t,
+        "statement_quality": evidence_status(recent, t),
         "quarters": recent,
         "shares": shares,
         "price": price,
@@ -171,6 +173,7 @@ def evidence_tools(p):
             )
         },
         "quality": {
+            **({"statement_quality": p["statement_quality"]} if "statement_quality" in p else {}),
             "period": q["end"],
             "filed": q["filed"],
             "quarter_count": len(p["quarters"]),

@@ -1,5 +1,9 @@
 # Change log
 
+## Unreleased financial data review
+
+Added [offline financial inspection](documentation/data/FINANCIAL_WAREHOUSE.md), separate versioned DuckDB review copies, source lineage, quality metadata and historical cutoff tests. Live capture and production migration remain manual.
+
 ## Windows validation, December 18, 2026
 
 - Verified the CPython 3.12 lock and tested a clean installation with 72 local Windows wheels. No Python dependency version or financial formula changed.

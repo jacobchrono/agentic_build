@@ -1,5 +1,7 @@
 # Offline verification
 
+For warehouse changes run `uv run --offline --locked pytest -q tests/test_financial.py` before the full suite. Keep package files unchanged during tests because the demo hashes their bytes. Follow the [schema contract](../data/FINANCIAL_WAREHOUSE.md). Next priorities are verified vintage archives, issuer histories and reconciliation coverage.
+
 From the development checkout after [locked setup](../getting-started/INSTALLATION.md), use a fresh shell without provider credentials, custom state or unrelated pytest plugins. Tests use temporary local stores, loopback HTTP and mocked providers. Do not run optional provider refresh, model servers or scheduler commands as regression tests.
 
 ```powershell
