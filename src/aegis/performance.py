@@ -79,12 +79,32 @@ def fiscal_review(company):
             )
             continue
         for key in FLOWS:
-            if key in y and all(key in r for r in parts):
+            missing = [r["label"] for r in parts if key not in r]
+            if key in y and missing:
+                findings.append(
+                    identity | {
+                        "rule": "missing quarterly inputs",
+                        "field": key,
+                        "missing": missing,
+                        "annual_usd": y[key],
+                        "amended_periods": [r["end"] for r in parts if r["amended"]],
+                    }
+                )
+                continue
+            if key in y:
                 total = sum(r[key] for r in parts)
                 residual = y[key] - total
                 if not compare(residual, 0):
+                    bridge = {}
+                    if key == "fcf" and all(
+                        field in row for row in [y, *parts] for field in ("ocf", "capex")
+                    ):
+                        bridge["component_differences_usd"] = {
+                            field: y[field] - sum(q[field] for q in parts)
+                            for field in ("ocf", "capex")
+                        }
                     findings.append(
-                        identity
+                        identity | bridge
                         | {
                             "rule": "annual difference",
                             "field": key,

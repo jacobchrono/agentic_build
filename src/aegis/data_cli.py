@@ -51,6 +51,10 @@ def output(db, report, action, symbol, metric):
         raise ValueError("unknown symbol")
     group = {symbol: companies[symbol]} if symbol else companies
     coverage = [c["coverage"] for c in group.values()]
+    if action == "forecast":
+        from .operating_forecast import operating_forecast
+
+        return operating_forecast(report, symbol)
     if action in ("analyze", "issues"):
         from .performance import performance
 
@@ -131,6 +135,7 @@ def run(argv):
             "sources",
             "validate",
             "analyze",
+            "forecast",
             "issues",
             "refresh",
             "build",
@@ -148,7 +153,7 @@ def run(argv):
     formats.add_argument(
         "--html",
         action="store_true",
-        help="private performance report on stdout for analyze",
+        help="private report on stdout for analyze or forecast",
     )
     args = parser.parse_args(argv)
     action = args.action
@@ -158,9 +163,9 @@ def run(argv):
         or bool(args.metric) != (action == "lineage")
         or args.symbol
         and action
-        not in (*per_company, "coverage", "quality", "freshness", "analyze", "issues")
+        not in (*per_company, "coverage", "quality", "freshness", "analyze", "issues", "forecast")
         or args.html
-        and action != "analyze"
+        and action not in ("analyze", "forecast")
         or args.dry_run != (action == "refresh")
         or bool(args.destination) != (action == "build")
     ):
@@ -234,7 +239,7 @@ def run(argv):
     if args.html:
         from .performance_report import render
 
-        print(render(result))
+        print(render(result, forecast=action == "forecast"))
         return
     print(
         json.dumps(

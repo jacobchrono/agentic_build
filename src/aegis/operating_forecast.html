@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Aegis | Operating scenarios</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",sans-serif;background:#f2f5f8;color:#142c43}
+header{background:#102a43;color:white;border-bottom:4px solid #19988b}
+main,.wrap{max-width:1200px;padding:26px clamp(15px,4vw,48px);margin:auto}
+nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+nav b{margin-right:auto;letter-spacing:.15em;color:#87e2d6}
+a{color:inherit;text-underline-offset:4px}
+p,h1,h2,h3{margin:.4em 0}h1{font-size:clamp(29px,4vw,42px);font-weight:600}
+h2{font-size:24px}h3{font-size:18px}header p{color:#cfdfeb}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,282px),1fr));gap:15px;margin:18px 0}
+article,section{background:white;border:1px solid #d4dfe8;border-radius:12px;min-width:0;padding:20px}
+section{margin-top:20px}small,.note,footer{font-size:13px;color:#455f77}
+.tag{color:#086960;letter-spacing:.08em;font-size:13px}
+.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.warn{padding:10px 14px;background:#fff3dc;color:#75440b;border-radius:6px;margin:10px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:8px;white-space:nowrap;border-bottom:1px solid #dfe8f0}
+th{background:#edf3f7}td:first-child,th:first-child{text-align:left}
+article td,article th{padding:7px 3px}article table{margin:12px 0}
+.base{background:#e9f7f5;color:#045c53;font-weight:600}
+details{border-top:1px solid #d9e3ea;margin-top:13px}
+summary{cursor:pointer;padding:11px 0;color:#17517f;font-weight:600}
+footer{margin-top:20px}code{overflow-wrap:anywhere}ul{padding-left:20px}
+.chart{display:grid;gap:5px;grid-template-columns:38px 1fr 70px;align-items:center;font-size:13px;margin:14px 0}
+.track{background:#e8edf3;height:9px;border-radius:6px}.bar{height:100%;border-radius:6px;background:#547999}
+.bar.bear{background:#b47134}.bar.base{background:#0b8275}.chart span{text-align:right;font-variant-numeric:tabular-nums}
+@media print{section{break-before:page}.scroll{overflow:visible}body{background:white}table{font-size:11px}}
+</style>
+</head>
+{% macro usd(x) -%}{{ ('%.3f'|format(x/1e9)) if x is not none else '—' }}{%- endmacro %}
+{% macro pct(x) -%}{{ ('%.2f%%'|format(x*100)) if x is not none else '—' }}{%- endmacro %}
+{% macro flows(r) -%}
+{% for key in ['sales','op','ocf','capex','fcf','working_capital'] %}<td>{{ usd(r[key]) }}</td>{% endfor %}
+{%- endmacro %}
+<body>
+<header><div class="wrap">
+<nav><b>AEGIS &nbsp; / &nbsp; PRIVATE RESEARCH</b>{% for sym in data.companies %}<a href="#{{ sym }}">{{ sym }}</a>{% endfor %}<a href="#method">Method</a></nav>
+<h1>Operating scenarios</h1>
+<p>Illustrative estimates · USD billions · Snapshot {{ data.captured[:10] }} · Review {{ data.cutoff[:10] }}</p>
+</div></header>
+<main>
+<h2>First 12 months after the latest quarter</h2>
+<p class="note">The headline shows base revenue. Bars compare free cash flow within each company using separate scales. The cases have no assigned probabilities.</p>
+<div class="cards">
+{% for sym,c in data.companies.items() %}
+<article>
+<b class="tag">{{ sym }} &nbsp; / &nbsp; {{ c.company.latest }}</b>
+<h3>{{ c.company.name }}</h3>
+{% if c.withheld %}<p class="warn">Withheld · {{ c.withheld|join(', ') }}</p>{% else %}
+{% set b = c.cases.base %}
+<div class="big">${{ usd(b.usd[0].sales) }}B</div>
+<small>Base revenue growth · {{ pct(b.drivers.growth) }}</small>
+<table><thead><tr><th>Case</th><th>Sales</th><th>Op. income</th><th>FCF</th></tr></thead><tbody>
+{% for name,x in c.cases.items() %}<tr class="{{ name }}"><td>{{ name|title }}</td><td>{{ usd(x.usd[0].sales) }}</td><td>{{ usd(x.usd[0].op) }}</td><td>{{ usd(x.usd[0].fcf) }}</td></tr>{% endfor %}
+</tbody></table>
+{% set cash = [c.cases.bear.usd[0].fcf,b.usd[0].fcf,c.cases.bull.usd[0].fcf] %}
+{% if none not in cash and cash|min >= 0 and cash|max > 0 %}
+<div class="chart">{% for name,x in c.cases.items() %}<b>{{ name|title }}</b><div class="track"><div class="bar {{ name }}" style="width:{{ 100*x.usd[0].fcf/(cash|max) }}%"></div></div><span>{{ usd(x.usd[0].fcf) }}</span>{% endfor %}</div>
+{% endif %}
+{% if c.partial %}<div class="warn">Partial model · {% if 'op' in c.unavailable %}Operating income and margin withheld.{% else %}See unavailable inputs below.{% endif %}</div>{% endif %}
+{% endif %}
+<a href="#{{ sym }}">Review assumptions and errors</a>
+</article>
+{% endfor %}
+</div>
+{% for sym,c in data.companies.items() %}
+<section id="{{ sym }}"><b class="tag">{{ sym }} &nbsp; / &nbsp; CIK {{ c.company.cik }}</b>
+<h2>{{ c.company.name }}</h2>
+{% if c.withheld %}<p class="warn">Withheld · {{ c.withheld|join(', ') }}</p>
+{% else %}
+<p>Year 1 follows the four quarters ending {{ c.company.latest }}. Net working capital (NWC) is a closing balance proxy. FCF equals operating cash flow (OCF) less capital spending.</p>
+{% if c.partial %}<p class="warn">Unavailable inputs · {{ c.unavailable.values()|join(', ') }}. Blank calculations are shown as dashes.</p>{% endif %}
+{% if c.history_stop %}<p class="warn">Earlier history excluded · {{ c.history_stop }}.</p>{% endif %}
+<h3>Assumptions</h3>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Sales growth</th><th>Op. margin</th><th>OCF / sales</th><th>Capex / sales</th><th>NWC / sales</th></tr></thead>
+<tbody>{% for name,x in c.cases.items() %}<tr class="{{ name }}"><td>{{ name|title }}</td>{% for key in ['growth','operating_margin','cash_margin','capital_intensity','working_capital_ratio'] %}<td>{{ pct(x.drivers[key]) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<h3>Historical inputs and projections</h3>
+<div class="scroll"><table><thead><tr><th>Period</th><th>Sales</th><th>Op. income</th><th>OCF</th><th>Capex</th><th>FCF</th><th>NWC</th><th>Change in NWC</th></tr></thead>
+<tbody>{% for row in c.history %}<tr><td>TTM {{ row.end }}</td>{{ flows(row.usd) }}<td>—</td></tr>{% endfor %}
+{% for name,x in c.cases.items() %}{% for r in x.usd %}<tr class="{{ name }}"><td>{{ name|title }} · Year {{ r.year }}</td>{{ flows(r) }}<td>{{ usd(r.working_capital_change) }}</td></tr>{% endfor %}{% endfor %}
+</tbody></table></div>
+<h3>One-year historical checks</h3>
+<p class="note">Absolute errors on periods set aside from the same snapshot. Smaller errors are better. The comparison repeats the preceding year's outcome. These few observations cannot establish predictive accuracy.</p>
+{% if c.holdouts %}
+<div class="scroll"><table><thead><tr><th>Period end</th><th>Metric</th><th>Estimated</th><th>Observed</th><th>Model error</th><th>Unchanged error</th></tr></thead><tbody>
+{% for h in c.holdouts %}{% for k,label in [('sales','Revenue'),('op','Operating income'),('fcf','FCF')] if k in h.usd %}{% set v=h.usd[k] %}<tr><td>{{ h.target_end }}</td><td>{{ label }}</td><td>{{ usd(v.estimate) }}</td><td>{{ usd(v.observed) }}</td><td>{{ usd(v.absolute_error) }}</td><td>{{ usd(v.unchanged_error) }}</td></tr>{% endfor %}{% endfor %}
+</tbody></table></div>{% else %}<p>No spare period for a holdout.</p>{% endif %}
+<details><summary>Sensitivity to a one percentage point increase</summary><div class="scroll">
+<table><thead><tr><th>Driver</th><th>Change in</th><th>Year 1</th><th>Year 2</th><th>Year 3</th></tr></thead><tbody>
+{% for key,v in c.plus_one_pp.items() %}<tr><td>{{ key|replace('_',' ')|title }}</td><td>{{ 'Operating income' if v.metric=='op' else 'FCF' }}</td>{% for delta in v.delta_usd %}<td>{{ usd(delta) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></details>
+<details><summary>Source trail</summary>
+{% for r in c.history %}<p>{{ r.end }} · <code>{{ r.accessions|join(' · ') }}</code></p>{% endfor %}
+{% for k,s in c.sources.items() %}<p>{{ k }} · {{ s.retrieved }}<br><code>{{ s.url }}<br>{{ s.sha256 }}</code></p>{% endfor %}
+</details>
+{% endif %}
+</section>{% endfor %}
+<section id="method"><h2>How to read the estimates</h2>
+<p>{{ data.basis }} Historical controls apply before projection. All cash figures use the issuer-specific capital spending definition in the extract.</p>
+{% set shock=data.assumptions.stress_fractions %}
+<ul><li>Base revenue compounds at the median of the last two or three comparable annual growth rates. Base ratios stay at the latest trailing level.</li>
+<li>Bear and bull cases shift growth by {{ shock.growth*100 }} percentage points, operating margin by {{ shock.operating_margin*100 }} points and OCF margin by {{ shock.cash_margin*100 }} points. Capital spending intensity moves in the opposite direction by {{ pct(shock.capital_intensity_relative) }} relative to base.</li>
+<li>Operating margin and OCF margin are independent assumptions. Current assets less current liabilities includes cash and financing items. NWC changes are shown separately to avoid double counting in OCF.</li>
+<li>Figures are illustrative, with no live market data, forecasts from external analysts, discounting or investment recommendation.</li></ul>
+</section><footer>Model {{ data.model }} · {{ data.historical_model }} · {{ data.transform }}<br>Capture {{ data.captured }} · Cutoff {{ data.cutoff }}<br>SHA-256 <code>{{ data.vintage }}</code></footer></main></body></html>

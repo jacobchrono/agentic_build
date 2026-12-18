@@ -51,10 +51,12 @@ def display(key, value):
     return f"{value / 1e6:,.1f}"
 
 
-def render(data):
+def render(data, *, forecast=False):
     env = Environment(
         loader=PackageLoader("aegis", "."), autoescape=True, undefined=StrictUndefined
     )
+    if forecast:
+        return env.get_template("operating_forecast.html").render(data=data)
     return env.get_template("performance.html").render(
         data=data, sections=SECTIONS, display=display
     )
