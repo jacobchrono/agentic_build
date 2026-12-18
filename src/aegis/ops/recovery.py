@@ -79,12 +79,14 @@ def safe_name(name):
 def files(home):
     for key in (*FILES, *DIRECTORIES):
         path = home / key
-        if path.is_symlink():
+        if path.is_symlink() or path.is_junction():
             raise ValueError("Linked private content")
         if not path.exists():
             continue
         for item in [path] if key in FILES else path.rglob("*"):
-            if item.is_symlink():
+            if item.is_symlink() or item.is_junction() or (
+                item.is_file() and item.stat().st_nlink > 1
+            ):
                 raise ValueError("Linked private content")
             if item.is_dir() or item.name.endswith(".lock") or item.name == ".lock":
                 continue
@@ -115,7 +117,7 @@ def check_databases(home):
 def separate(source, dest):
     for path in (source, dest):
         private_path(path)
-        if path.is_symlink():
+        if path.is_symlink() or path.is_junction():
             raise ValueError("Linked root")
     if dest.exists() or dest.resolve().is_relative_to(source.resolve()):
         raise ValueError("Choose a new independent private directory")
@@ -172,7 +174,7 @@ def save(home, dest, *, authorized=False):
 
 def recover(source, dest):
     separate(source, dest)
-    if any(p.is_symlink() for p in source.rglob("*")):
+    if any(p.is_symlink() or p.is_junction() for p in source.rglob("*")):
         raise ValueError("Linked archive entry")
     record = json.loads((source / "inventory.json").read_bytes())
     ledger = source / "ledger"

@@ -89,8 +89,11 @@ class Store:
     def __init__(self, path: Path):
         self.path = private_path(path)
         for suffix in ("", "-wal", "-shm", "-journal"):
-            if path.with_name(path.name + suffix).is_symlink():
-                raise ValueError("Private database files cannot be symbolic links")
+            entry = path.with_name(path.name + suffix)
+            if entry.is_symlink() or entry.is_junction() or (
+                entry.is_file() and entry.stat().st_nlink > 1
+            ):
+                raise ValueError("Private database files cannot be linked")
         path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         with self.transaction(write=False) as db:
             db.execute("PRAGMA journal_mode=WAL")

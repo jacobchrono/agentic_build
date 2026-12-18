@@ -5,13 +5,13 @@ import pytest
 from aegis.ops.store import BudgetExceeded, LeaseLost, Store, digest
 
 
-def test_private_state_does_not_enter_pages(tmp_path, monkeypatch):
+def test_private_state_does_not_enter_pages(tmp_path, monkeypatch, private_link):
     from aegis.ops import cli, coverage, onboarding
 
     pages = tmp_path / "DoCs"
     alias = tmp_path / "state"
     pages.mkdir()
-    alias.symlink_to(pages, target_is_directory=True)
+    private_link(alias, pages)
     for root in (pages, alias):
         monkeypatch.setenv("AEGIS_STATE", str(root / "private"))
         for reader in (cli.database, coverage.directory, onboarding.directory):
@@ -23,7 +23,7 @@ def test_private_state_does_not_enter_pages(tmp_path, monkeypatch):
 
 
 def test_private_state_preserves_normal_path_and_rejects_linked_files(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, private_link
 ):
     from aegis.ops import cli, coverage
 
@@ -33,12 +33,12 @@ def test_private_state_preserves_normal_path_and_rejects_linked_files(
     assert coverage.directory() == root / "expanded"
     pages = tmp_path / "docs"
     pages.mkdir()
-    (root / "expanded").symlink_to(pages, target_is_directory=True)
+    private_link(root / "expanded", pages)
     with pytest.raises(ValueError, match="Private"):
         coverage.directory()
     for i, suffix in enumerate(("", "-wal", "-shm", "-journal")):
         target = root / f"test{i}.sqlite"
-        target.with_name(target.name + suffix).symlink_to(pages / "copy")
+        private_link(target.with_name(target.name + suffix), pages / "copy")
         with pytest.raises(ValueError, match="Private"):
             Store(target)
     assert not list(pages.iterdir())

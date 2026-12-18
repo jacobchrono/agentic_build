@@ -195,6 +195,13 @@ def test_private_tree_roundtrip(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         recover(target, tmp_path / "corrupt")
     assert not (tmp_path / "corrupt").exists()
-    (home / "inputs/linked").symlink_to(home / ".env")
+
+
+def test_backup_rejects_linked_input(tmp_path, private_link):
+    home = tmp_path / "home"
+    (home / "inputs").mkdir(parents=True)
+    (home / "data").mkdir()
+    (home / ".env").write_text("exclude")
+    private_link(home / "inputs/linked", home / ".env")
     with pytest.raises(ValueError):
         save(home, tmp_path / "unsafe", authorized=True)

@@ -101,6 +101,7 @@ src/aegis/source_policy.csv
 src/aegis/valuation.py
 src/aegis/valuation_cli.py
 src/aegis/warehouse.py
+tests/conftest.py
 tests/test_agents.py
 tests/test_bonds.py
 tests/test_cached_workflow.py
