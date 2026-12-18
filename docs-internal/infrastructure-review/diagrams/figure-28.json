@@ -1,4 +1,0 @@
-{
-  "title": "Quality checks",
-  "flow": "Synthetic fixtures>pytest>Math + veto>assert>Six passes|Frozen assets>inspect>Counts + sums>compare>Reported totals"
-}

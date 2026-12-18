@@ -1,0 +1,26 @@
+name: Offline regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      AEGIS_NETWORK: offline
+      OPENAI_AGENTS_DISABLE_TRACING: "1"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.26"
+      - run: uv sync --locked --python 3.12
+      - run: uv pip check
+      - run: uv run --offline --locked python -m compileall -q src scripts tests offline.py
+      - run: uv run --offline --locked ruff check .
+      - run: uv run --offline --locked python scripts/check_site.py
+      - run: uv run --offline --locked python scripts/check_docs.py
+      - run: uv run --offline --locked pytest -q
+      - run: pwsh -File ./aegis.ps1 help

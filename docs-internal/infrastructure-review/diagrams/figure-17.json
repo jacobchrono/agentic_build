@@ -1,4 +1,0 @@
-{
-  "title": "Demo SQLite record",
-  "flow": "TaskEnvelope>serialize>task_run.id>stores>Envelope + result"
-}

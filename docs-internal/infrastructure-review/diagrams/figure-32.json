@@ -1,4 +1,0 @@
-{
-  "title": "Pfizer sequence",
-  "flow": "PFE + CIK>SEC mapping>Quarter rows>aggregate>TTM snapshot|TTM snapshot>app.js>Overview>select>Financials|TTM snapshot>packet>Price absent>veto>Hold stance"
-}

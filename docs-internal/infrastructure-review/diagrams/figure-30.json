@@ -1,4 +1,0 @@
-{
-  "title": "Trust boundaries",
-  "flow": "Provider [external]>validate>Python>freeze>Local files|Browser>Basic auth>Loopback API>read>Private state"
-}

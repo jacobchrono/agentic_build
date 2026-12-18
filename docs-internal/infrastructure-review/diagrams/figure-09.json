@@ -1,4 +1,0 @@
-{
-  "title": "C4 components",
-  "flow": "offline.py>dispatch>cli.py>demo>pipeline.py|ops/cli.py>worker>ops/engine.py>checkpoint>ops/store.py"
-}

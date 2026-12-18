@@ -1,0 +1,8 @@
+# Change log
+
+## Unreleased · Repository consolidation
+
+- Promoted the 1.0.0 source project, tests, tools and workflow to the repository root. Preserved the lock and public snapshot bytes.
+- Added a PowerShell launcher, local static preview, release manifest and publication checks. Kept the private home default. Relative homes, conflicting state and in-project backup destinations are refused. Inventory no longer initializes a home.
+- Deferred database, forecast and calendar imports until required. Updated Docker paths and disabled automatic service restart. Synthetic run fingerprints may change because the pipeline hashes Python source.
+- Consolidated operator documentation and isolated internal review files from ordinary staging. See [historical records](documentation/reference/HISTORICAL_DOCUMENTATION.md) and [verification limits](documentation/development/TESTING.md).

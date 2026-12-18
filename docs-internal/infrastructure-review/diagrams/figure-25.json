@@ -1,4 +1,0 @@
-{
-  "title": "Browser to data",
-  "flow": "Browser>request>index.html>loads>app.js|app.js>fetch>JSON snapshots>render>Tables + charts"
-}

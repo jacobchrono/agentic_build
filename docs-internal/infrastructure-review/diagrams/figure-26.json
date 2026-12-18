@@ -1,4 +1,0 @@
-{
-  "title": "Offline profile",
-  "flow": "Local kit [missing]>install>Private runtime>read>Saved snapshots|Runtime>loopback>Local model [optional]>record>Private ledger"
-}

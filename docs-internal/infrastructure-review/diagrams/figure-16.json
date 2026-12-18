@@ -1,4 +1,0 @@
-{
-  "title": "Operations SQLite relationships",
-  "flow": "runs.id>one to many>tasks.run>runtime.task>Attempt time|runs.id>events.run>Events>logical task>tasks.id"
-}

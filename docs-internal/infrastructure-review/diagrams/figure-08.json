@@ -1,4 +1,0 @@
-{
-  "title": "C4 containers",
-  "flow": "Browser>loopback HTTP>FastAPI>queries>SQLite|Python worker>takes tasks>SQLite>stores>Run history"
-}
