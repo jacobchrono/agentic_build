@@ -1,5 +1,7 @@
 # Inspect the financial warehouse
 
+The [historical performance model](../financial-models/FINANCIAL_METHODOLOGY.md) adds a separate reconciliation of gross profit, operating income and free cash flow. Check `data issues` for those holds even if the base warehouse reports a trailing result. Capture times, cutoff receipts and lineage acceptance timestamps are normalized to UTC when reopening an isolated copy.
+
 Use this private review path after [installation](../getting-started/INSTALLATION.md). Work from the checkout root. The offline launcher reads the approved filing and rate extract into an isolated DuckDB and closes it after each command. It works without a private home, provider keys, HTTP, hosted models or quotas. The separate bond sample appears in present-day summaries. No website output or operational database changes occur.
 
 ## Inspect first

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Aegis | Historical performance</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#142c43;font:15px/1.5 "Segoe UI",sans-serif}
+header{background:#102a43;color:white;border-bottom:5px solid #1ba897}
+main,.wrap{max-width:1160px;padding:26px clamp(14px,4vw,48px);margin:auto}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}nav b{margin-right:auto;letter-spacing:.16em;color:#93e1d7}
+a{color:inherit;text-underline-offset:5px}h1,h2,h3,p{margin:.4em 0}h1{font-size:clamp(28px,4vw,42px);font-weight:600}
+h2{font-size:24px}h3{font-size:18px}header p{color:#c7dce9}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin:16px 0 28px}
+article,section{background:white;border-radius:12px;border:1px solid #d4dfe8;padding:20px;min-width:0}
+section{margin:20px 0}small,.note{font-size:13px;color:#475f75}.headline{font-size:30px;font-weight:600}
+b.tag{color:#046a62;font-size:13px;letter-spacing:.08em}dl{margin:10px 0}
+dt{float:left;clear:left}dd{text-align:right;font-weight:600}dt,dd{margin:0;padding:3px 0}
+.track{height:7px;background:#e4edef;border-radius:5px;overflow:hidden;margin:6px 0 12px}.track span{height:100%;display:block;background:#138578}
+.warn{background:#fff4dd;color:#75440b;padding:10px 14px;border-radius:6px;margin:.6em 0}
+details{margin-top:12px;border-top:1px solid #d9e3ea}summary{cursor:pointer;padding:12px 0;font-weight:600;color:#125681}
+.scroll{overflow-x:auto;max-height:70vh}table{border-collapse:separate;border-spacing:0;min-width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{white-space:nowrap;text-align:right;padding:7px 10px;border-bottom:1px solid #e0e8ed}
+th{background:#eaf1f6;text-align:right}thead th{position:sticky;top:0;z-index:2}th:first-child{text-align:left;position:sticky;left:0;z-index:1}
+thead th:first-child{z-index:3}tbody th{background:white;font-weight:500}.group{background:#dceaf3!important;font-weight:700;color:#154d70}
+td:first-of-type{background:#f1faf8}.focus>*{font-weight:700;color:#00635e}
+code{overflow-wrap:anywhere;font-size:12px}ul{padding-left:20px}li{margin:5px 0}footer{font-size:13px;color:#455d72}
+@media print{body{background:white}section{break-before:page}.scroll{max-height:none}nav a{display:none}}
+</style>
+</head>
+{% macro matrix(rows) %}
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>Period ending</th>{% for r in rows %}<th>{{ r.label }}<br>{{ r.end }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for title, group in sections.items() %}
+<tr><th class="group" colspan="{{ rows|length + 1 }}">{{ title }}</th></tr>
+{% for key,name in group.items() %}
+<tr class="{{ 'focus' if key in ['sales','fcf','operating_margin_pct','net_margin_pct'] else '' }}">
+<th scope="row">{{ name }}</th>
+{% for r in rows %}
+{% if r.blocked %}<td title="{{ r.blocked|join(', ') }}">Held</td>
+{% else %}<td title="{{ r.unavailable.get(key, 'Missing field' if key in r.missing else key) }}">{{ display(key,r.usd.get(key,r.ratios.get(key))) }}</td>{% endif %}
+{% endfor %}</tr>
+{% endfor %}{% endfor %}
+</tbody></table></div>
+{% endmacro %}
+<body>
+<header><div class="wrap">
+<nav><b>AEGIS &nbsp; / &nbsp; PRIVATE RESEARCH</b>{% for sym in data.companies %}<a href="#{{ sym }}">{{ sym }}</a>{% endfor %}<a href="#method">Method</a></nav>
+<h1>Historical performance</h1>
+<p>Captured {{ data.captured[:10] }} &nbsp; · &nbsp; Review cutoff {{ data.cutoff[:10] }} &nbsp; · &nbsp; {{ data.capture }}</p>
+</div></header>
+<main>
+<h2>Trailing twelve months</h2>
+<p class="note">Each company uses its own fiscal calendar. Revenue is in USD billions. Bars show free cash flow as a share of revenue on a 0–100% scale.</p>
+<div class="cards">
+{% for sym,c in data.companies.items() %}
+<article><b class="tag">{{ sym }} &nbsp; / &nbsp; {{ c.company.latest }}</b>
+<h3>{{ c.company.name }}</h3>
+{% if c.withheld or c.ttm.blocked %}<p class="warn">Withheld · {{ (c.withheld or c.ttm.blocked)|join(', ') }}</p>
+{% else %}
+{% set t = c.ttm %}
+<div class="headline">${{ '%.3f'|format(t.usd.sales/1e9) }}B</div>
+<small>Revenue · {{ display('sales_growth_pct',t.ratios.sales_growth_pct) }} year over year</small>
+<dl>{% for key,name in [('operating_margin_pct','Operating margin'),('net_margin_pct','Net margin'),('net_margin_change_pp','Net margin change'),('fcf_growth_pct','Free cash flow growth'),('fcf_margin_pct','Free cash margin')] %}
+<dt>{{ name }}</dt><dd>{{ display(key,t.ratios[key]) }}</dd>
+{% endfor %}</dl>
+{% if t.ratios.fcf_margin_pct is not none and 0 <= t.ratios.fcf_margin_pct <= 100 %}<div class="track"><span style="width:{{ t.ratios.fcf_margin_pct }}%"></span></div>{% endif %}
+{% if t.usd.op is none %}<p class="warn">Operating income unavailable. Operating margin withheld.</p>{% endif %}
+{% endif %}
+<a href="#{{ sym }}">Inspect {{ sym }}</a></article>
+{% endfor %}
+</div>
+{% for sym,c in data.companies.items() %}
+<section id="{{ sym }}">
+<b class="tag">{{ sym }} &nbsp; / &nbsp; CIK {{ c.company.cik }}</b>
+<h2>{{ c.company.name }}</h2>
+{% if c.withheld %}<p class="warn">Withheld · {{ c.withheld|join(', ') }}</p>
+{% else %}
+<p class="note">Last four quarters ending {{ c.ttm.end }}. Closing balances use the final date. A dash denotes a missing input or an inapplicable calculation.</p>
+{% if c.ttm.blocked %}<p class="warn">{{ c.ttm.blocked|join(', ') }}</p>
+{% else %}
+{% if c.ttm.usd.fcf is not none %}<p><strong>Cash flow in USD millions</strong> &nbsp; {{ display('ocf',c.ttm.usd.ocf) }} operating cash − {{ display('capex',c.ttm.usd.capex) }} capital spending = {{ display('fcf',c.ttm.usd.fcf) }} free cash flow</p>{% endif %}
+{% if c.ttm.missing %}<p class="warn">Missing inputs · {{ c.ttm.missing|join(', ') }}</p>{% endif %}
+{% endif %}
+{{ matrix([c.ttm] + c.quarterly[-4:]) }}
+<details><summary>Annual statements and ratios · {{ c.annual|length }} years</summary>{{ matrix(c.annual|reverse|list) }}</details>
+<details><summary>Quarterly history · {{ c.quarterly|length }} periods</summary>{{ matrix(c.quarterly|reverse|list) }}</details>
+<details><summary>Filing evidence and calculated differences</summary>
+<p class="note">Differences use cumulative amounts and the preceding filing. Concept flags describe the stored extract. Full raw contexts require archival verification.</p>
+<div class="scroll"><table><thead><tr><th>Period</th><th>Filing</th><th>Accepted</th><th>Accession</th><th>Derived by difference</th><th>Prior accession</th></tr></thead><tbody>
+{% for f in c.filings|reverse %}<tr><th>{{ f.label }} {{ f.end }}</th><td>{{ f.form }} · {{ f.filed }}</td><td>{{ f.accepted or 'Unknown' }}</td><td>{{ f.id }}</td><td>{{ (f.derived or [])|join(', ') or '—' }}</td><td>{{ f.priorId or '—' }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% for key,source in c.sources.items() %}<p><b>{{ key }}</b> · {{ source.retrieved }}<br><code>{{ source.url }}<br>{{ source.sha256 }}</code></p>{% endfor %}
+</details>
+{% endif %}
+<details><summary>Data review · {{ c.review.exceptions|length }} warehouse events</summary>
+<ul>{% for e in c.review.exceptions %}<li>{{ e.label }} {{ e.end }} · {{ e.level }} · {{ e.rule }} · {{ e.detail }}</li>{% endfor %}
+{% for e in c.review.fiscal_review if e.rule == 'annual difference' %}<li>{{ e.year_end }} · {{ e.field }} annual less quarterly sum · {{ display(e.field,e.difference_usd) }} million USD</li>{% endfor %}</ul>
+</details>
+</section>
+{% endfor %}
+<section id="method"><h2>Calculation notes</h2>
+<p>Historical extract only. No forecasts or market prices. The capture cannot establish what investors knew before its collection time. Held periods fail review. No missing values are replaced with zero.</p>
+<p>All percentages use unrounded inputs. Growth and margin changes compare with the same prior fiscal period. For the current ratio, currentDebt means current liabilities. Asset returns use annual or trailing flows only.</p>
+<ul>{% for k,v in data.definitions.items() %}<li><code>{{ k }}</code> · {{ v }}</li>{% endfor %}</ul></section>
+<footer>Model {{ data.model }} · Warehouse {{ data.transform }}<br>Capture {{ data.captured }} · Cutoff {{ data.cutoff }}<br>SHA-256 <code>{{ data.vintage }}</code></footer>
+</main></body></html>

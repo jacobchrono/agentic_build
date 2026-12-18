@@ -1,5 +1,7 @@
 # Aegis Capital Intelligence
 
+Use `.\aegis.ps1 data analyze` to compare [historical statements and ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md) for Microsoft, Apple and Pfizer. Check the review date before relying on a result.
+
 From the checkout, run `.\aegis.ps1 data status` for [offline financial coverage, missing fields and lineage](documentation/data/FINANCIAL_WAREHOUSE.md).
 
 A local investment research workbench maintained by Jacob Clement. Aegis connects reported earnings to cash flow, filing evidence and borrowing conditions. An analyst can investigate a company, identify missing assumptions and save a private research draft for human review.

@@ -51,6 +51,10 @@ def output(db, report, action, symbol, metric):
         raise ValueError("unknown symbol")
     group = {symbol: companies[symbol]} if symbol else companies
     coverage = [c["coverage"] for c in group.values()]
+    if action in ("analyze", "issues"):
+        from .performance import performance
+
+        return performance(report, symbol, issues=action == "issues")
     if action == "refresh":
         return common | plan(report)
     if action == "coverage":
@@ -126,6 +130,8 @@ def run(argv):
             "quality",
             "sources",
             "validate",
+            "analyze",
+            "issues",
             "refresh",
             "build",
         ),
@@ -137,7 +143,13 @@ def run(argv):
     parser.add_argument(
         "--destination", type=Path, help="new absolute directory for build only"
     )
-    parser.add_argument("--json", action="store_true", help="compact JSON")
+    formats = parser.add_mutually_exclusive_group()
+    formats.add_argument("--json", action="store_true", help="compact JSON")
+    formats.add_argument(
+        "--html",
+        action="store_true",
+        help="private performance report on stdout for analyze",
+    )
     args = parser.parse_args(argv)
     action = args.action
     if (
@@ -145,7 +157,10 @@ def run(argv):
         and not args.symbol
         or bool(args.metric) != (action == "lineage")
         or args.symbol
-        and action not in (*per_company, "coverage", "quality", "freshness")
+        and action
+        not in (*per_company, "coverage", "quality", "freshness", "analyze", "issues")
+        or args.html
+        and action != "analyze"
         or args.dry_run != (action == "refresh")
         or bool(args.destination) != (action == "build")
     ):
@@ -180,9 +195,12 @@ def run(argv):
             target = str(folder / "financial.duckdb")
         with duckdb.connect(target) as db:
             ingest(db, SNAPSHOT.read_bytes())
-            if args.as_of and not db.execute(
-                "select count(*) from captures where captured <= ?", [cutoff]
-            ).fetchone()[0]:
+            if (
+                args.as_of
+                and not db.execute(
+                    "select count(*) from captures where captured <= ?", [cutoff]
+                ).fetchone()[0]
+            ):
                 parser.error("no snapshot had been collected by that cutoff")
             report = inspect_capture(db, cutoff.isoformat())
             if args.symbol and args.symbol not in report["companies"]:
@@ -213,6 +231,11 @@ def run(argv):
                     result["bonds"]["sources"] = sample["sources"]
             if args.destination:
                 result["database"] = target
+    if args.html:
+        from .performance_report import render
+
+        print(render(result))
+        return
     print(
         json.dumps(
             result, indent=None if args.json else 2, default=str, allow_nan=False

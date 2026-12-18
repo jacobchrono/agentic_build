@@ -374,7 +374,9 @@ def ingest(db, raw: bytes):
                 if rows:
                     db.register("incoming", pd.DataFrame(rows))
                     registered = True
-                    db.execute(f"insert into {table} select ?,* from incoming", [vintage])
+                    db.execute(
+                        f"insert into {table} select ?,* from incoming", [vintage]
+                    )
                     db.unregister("incoming")
                     registered = False
         db.execute("commit")
@@ -398,7 +400,9 @@ def select_capture(db, cutoff, vintage=None):
     sid, taken, raw = result
     if sha256(raw).hexdigest() != sid:
         raise ValueError("capture checksum mismatch")
-    return sid, taken, json.loads(raw)
+    # A reopened read-only connection inherits the host timezone. Both the
+    # age calculation and the receipt must use the original UTC calendar day.
+    return sid, taken.astimezone(UTC), json.loads(raw)
 
 
 def evidence_status(rows, ttm):
@@ -476,6 +480,8 @@ def inspect_capture(db, cutoff, vintage=None):
             "cik": cik,
             "name": c["name"],
             "sector": c["sector"],
+            "sic": c["profile"].get("sic"),
+            "industry": c["profile"].get("industry"),
             "exchange": c["exchange"],
             "listing_id": f"{cik}/{c['exchange']}/{sym}",
             "annual": len(annual),
@@ -505,6 +511,14 @@ def inspect_capture(db, cutoff, vintage=None):
         results[sym] = {
             "coverage": summary,
             "quality": errors,
+            "filings": [
+                f
+                for f in c.get("filings", [])
+                if f.get("accepted")
+                and stamp(f["accepted"]) <= taken
+                and iso(f["filed"]) <= taken.date()
+                and ACCESSION.fullmatch(f["id"])
+            ],
             "annual": annual,
             "quarterly": q,
             "sources": {
@@ -515,7 +529,7 @@ def inspect_capture(db, cutoff, vintage=None):
         "vintage": sid,
         "transform": VERSION,
         "captured": taken.isoformat(),
-        "cutoff": cutoff,
+        "cutoff": stamp(cutoff).isoformat(),
         "capture": fresh(str(taken.date()), today, "capture"),
         "curve_date": max(r[0] for r in data["rates"]),
         "curve": fresh(max(r[0] for r in data["rates"]), today, "curve"),
@@ -547,7 +561,10 @@ def lineage(db, report, symbol, metric):
         if metric in summary["ttm"]
         else [],
         "withheld": summary["withheld"],
-        "observations": [dict(zip(labels, r)) for r in records.fetchall()],
+        "observations": [
+            dict(zip(labels, r)) | {"accepted": r[3].astimezone(UTC) if r[3] else None}
+            for r in records.fetchall()
+        ],
         "exceptions": item["quality"],
     }
 

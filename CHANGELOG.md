@@ -1,5 +1,9 @@
 # Change log
 
+## Unreleased historical performance
+
+Added [offline statements and ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md), expanded annual checks, linked amendment references and a private HTML view. Fixed UTC reporting after read-only DuckDB restore. Included the warehouse and performance modules, documentation, tests and template in the source kit allowlist.
+
 ## Unreleased financial data review
 
 Added [offline financial inspection](documentation/data/FINANCIAL_WAREHOUSE.md), separate versioned DuckDB review copies, source lineage, quality metadata and historical cutoff tests. Live capture and production migration remain manual.

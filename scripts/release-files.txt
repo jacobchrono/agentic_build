@@ -27,6 +27,7 @@ documentation/README.md
 documentation/agents/AGENT_OPERATIONS.md
 documentation/architecture/SYSTEM_ARCHITECTURE.md
 documentation/data/DATA_MANAGEMENT.md
+documentation/data/FINANCIAL_WAREHOUSE.md
 documentation/development/RELEASES.md
 documentation/development/TESTING.md
 documentation/financial-models/FINANCIAL_METHODOLOGY.md
@@ -57,7 +58,9 @@ src/aegis/cli.py
 src/aegis/company.py
 src/aegis/contracts.py
 src/aegis/daily.py
+src/aegis/data_cli.py
 src/aegis/finance.py
+src/aegis/financial.py
 src/aegis/finnhub.py
 src/aegis/forecast.py
 src/aegis/network.py
@@ -88,6 +91,9 @@ src/aegis/ops/ui/style.css
 src/aegis/ops/verification.py
 src/aegis/ops/web.py
 src/aegis/paths.py
+src/aegis/performance.html
+src/aegis/performance.py
+src/aegis/performance_report.py
 src/aegis/pipeline.py
 src/aegis/providers.py
 src/aegis/public_data.py
@@ -110,6 +116,7 @@ tests/test_company.py
 tests/test_core.py
 tests/test_data.py
 tests/test_demo.py
+tests/test_financial.py
 tests/test_finnhub.py
 tests/test_forecast.py
 tests/test_infrastructure.py
@@ -118,6 +125,7 @@ tests/test_math.py
 tests/test_offline.py
 tests/test_onboarding.py
 tests/test_operations.py
+tests/test_performance.py
 tests/test_private_coverage.py
 tests/test_public.py
 tests/test_reader.py

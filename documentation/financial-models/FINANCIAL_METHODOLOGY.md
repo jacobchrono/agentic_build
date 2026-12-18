@@ -1,5 +1,53 @@
 # Reading financial outputs
 
+## Historical performance
+
+From the checkout root after [installation](../getting-started/INSTALLATION.md), use the [review warehouse](../data/FINANCIAL_WAREHOUSE.md). Both commands read local evidence and write to the terminal. No account, provider call, private home, worker or inference is required. The example cutoff reproduces the December 13, 2026 capture as reviewed on December 18.
+
+```powershell
+$cutoff = '2026-12-18T12:00:00Z'
+.\aegis.ps1 data analyze --as-of $cutoff
+.\aegis.ps1 data analyze MSFT --as-of $cutoff --json
+.\aegis.ps1 data issues
+.\aegis.ps1 data issues TSLA --as-of $cutoff
+```
+
+Analyze defaults to MSFT, AAPL and PFE. Issues defaults to all covered companies. Supply a ticker to inspect one issuer. JSON is indented by default and `--json` makes it compact. Without a cutoff both commands use now. A historical cutoff cannot precede collection or be in the future. Do not use a past cutoff to imply a current result.
+
+To save a standalone report, use a trusted, owner-only folder outside the checkout and public site. This example uses an existing private home from the [manual](../operations/OPERATING_MANUAL.md). Only the last command writes a file. Keep the report private.
+
+```powershell
+$privateRoot = if ($env:AEGIS_HOME) { $env:AEGIS_HOME } else { Join-Path $HOME '.aegis-offline' }
+$dest = Join-Path $privateRoot ("performance-" + [guid]::NewGuid() + ".html")
+$html = .\aegis.ps1 data analyze --as-of $cutoff --html
+if ($LASTEXITCODE -or !$html) { throw 'No report produced' }
+$html | Out-File -LiteralPath $dest -NoClobber -Encoding utf8
+```
+
+Open the local HTML file and select a company. The first table compares the trailing year with its four quarters. Expand annual and quarterly sections for the full history. Inspect the filing IDs, derived fields, prior accessions, retrieval dates and hashes before using a value. The evidence is a single historical extract. It cannot establish what was public before capture or support an earlier trading decision.
+
+### Inputs, formulas and exclusions
+
+[The model](../../src/aegis/performance.py) consumes `performance(inspect_capture(db, cutoff), symbol)` in Python. Pass `issues=True` for diagnostics. Use an isolated database following the warehouse guide. The top level pins the extract hash, UTC capture and cutoff, transformation and model versions. Under each symbol, `annual`, `quarterly` and `ttm` hold source accessions, comparison accessions, available dates, absolute USD, ratios, missing fields and withholding reasons. Quarter start dates are unknown where omitted. The trailing start is inferred as the day after the preceding comparable quarter end. HTML displays millions in the statements and billions in the summary.
+
+| Measure | Calculation |
+| --- | --- |
+| Revenue, gross profit, operating income, profit, operating cash flow, capital spending and FCF | Use issuer-specific mapped flows in the extract. Verify FCF against operating cash less positive capital spending. Add only complete, eligible sets of four quarters. Preserve the mapped profit definition, including common income where flagged. |
+| Cash, assets, current assets, current liabilities, liabilities, noncurrent long-term debt and parent equity | Use the closing balance. The legacy field currentDebt means current liabilities. Debt excludes current obligations. |
+| Gross, operating, net, operating cash and free cash margins | Divide each flow by revenue and multiply by 100. Use totals before division. |
+| Capital spending intensity and liabilities ratio | Spending divided by sales, or liabilities divided by assets, times 100. |
+| Cash conversion and current ratio | Operating cash divided by profit, or current assets divided by current liabilities. Both are multiples. |
+| Return on assets and asset turnover | Annual or trailing profit divided by average opening and closing assets times 100, or sales over the same average as a multiple. Exclude individual quarters. |
+| Revenue and FCF growth, net margin change | Growth is 100 times the current divided by prior value less one, with the subtraction inside the parentheses. Subtract prior net margin from current in percentage points. Match prior fiscal labels 350–380 days apart, or use the preceding four quarters. No calendar-year substitution or week-count normalization. |
+
+Inputs remain unrounded through the calculation. Ratios use five decimal places in JSON and two in HTML. Missing inputs or nonpositive denominators withhold the affected ratio. Negative earnings and negative FCF remain visible. A revenue concept change blocks sales growth and net margin comparison. A changed profit basis blocks the margin comparison. Missing operating income leaves cash flow intact.
+
+The model applies the existing freshness, eight-quarter, amendment, sector and statement checks. Earlier periods with errors or missing acceptance are held individually for otherwise eligible companies. A failed current gate returns diagnostics only. Review `withheld` before using the company, `trailing_holds` before relying on the TTM and `blocked` for each period. A successful command can report exclusions.
+
+`data issues` groups annual differences once by year and field. It compares each available flow against all four fiscal quarters using the warehouse USD 1 million residual tolerance. A difference above tolerance holds the annual and contributing quarterly periods and blocks the TTM if either four-quarter window overlaps. This extra model check leaves the Phase 2 SQL view intact. Missing source inputs limit the check. A missing comparison is never proof of reconciliation. A derived fourth quarter is not independent corroboration.
+
+For gaps, inspect the retained quarter IDs, missing labels, amendment indicators and matching amendment IDs. A year entirely before the quarter history is marked separately. An empty amendment list can reflect the extract's limited filing list. The unknown-acceptance list deduplicates filing IDs. Recover original documents and verified acceptance records in a separate authorized capture before lifting exclusions. Never overwrite the extract, backdate a correction or substitute the filing day.
+
 ## Statements and cash generation
 
 The [statement builder](../../src/aegis/public_data.py) preserves filing identity, period and provenance. Check issuer, CIK, cutoff, filing acceptance and amendments. Difference cumulative year-to-date flows only within comparable fiscal periods. Balance sheet levels are point-in-time. Do not add EPS or balance sheets. [Trailing calculations](../../src/aegis/company.py) compare the last four eligible quarters with the preceding four. Missing or inconsistent periods can withhold results.

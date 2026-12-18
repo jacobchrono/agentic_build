@@ -1,5 +1,7 @@
 # Windows operating manual
 
+Use `.\aegis.ps1 data analyze MSFT` for one company and `.\aegis.ps1 data issues MSFT` for the underlying checks. Omit the symbol on analyze for the three-company pilot. [Historical performance](../financial-models/FINANCIAL_METHODOLOGY.md) explains the cutoff and private HTML procedure.
+
 Before modeling, run `.\aegis.ps1 data status` and `.\aegis.ps1 data quality PFE`. Check the [warehouse guide](../data/FINANCIAL_WAREHOUSE.md) for company history, cutoff and private copy instructions.
 
 [Quick reference](QUICK_REFERENCE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Guide index](../README.md)

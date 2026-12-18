@@ -1,5 +1,7 @@
 # Aegis desk reference
 
+`.\aegis.ps1 data analyze` compares the pilot companies. `.\aegis.ps1 data issues` reviews the entire extract. See [historical performance](../financial-models/FINANCIAL_METHODOLOGY.md).
+
 Use `.\aegis.ps1 data status` for health and `.\aegis.ps1 data lineage PFE fcf` for quarterly cash inputs. See [inspection commands](../data/FINANCIAL_WAREHOUSE.md).
 
 Windows PowerShell at the project root. Use the same absolute `AEGIS_HOME` and port in both terminals. Default home is `$HOME\.aegis-offline`. Complete [installation](../getting-started/INSTALLATION.md) first.
