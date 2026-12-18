@@ -1,0 +1,4 @@
+{
+  "title": "Code view of the demo",
+  "flow": "fixtures>load>marts>frame>analyze|analyze>scores>review>claims>report"
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Lineage of an operating note",
+  "flow": "Company facts>extract>Fiscal quarters>trailing>snapshot.json|snapshot.json>review>Operating label>render>HTML draft"
+}

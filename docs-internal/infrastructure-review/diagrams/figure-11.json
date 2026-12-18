@@ -1,0 +1,4 @@
+{
+  "title": "Repository structure",
+  "flow": "Git root>contains>docs/>release>R|R>project>A>package>S"
+}

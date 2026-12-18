@@ -1,0 +1,4 @@
+{
+  "title": "Recovery choices",
+  "flow": "Failure>preserve>Inputs and trace>check>Last good copy|Intact inputs>replay>Validate results>review>Resume"
+}

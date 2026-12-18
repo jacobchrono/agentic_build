@@ -1,0 +1,15 @@
+﻿Priority,Issue,Evidence,Business impact,Technical impact,Severity,Likelihood,Effort days,Remedy,Dependency,Status
+P1,Distribution scope,docs/Aegis-1.0.bundle,Possible disclosure,History in site tree,High,Unknown,1–3,Review access and allowlist assets,Hosting visibility,PLANNED
+P1,Missing install kit,R/offline.py,Cannot restore cold,No wheel payload,High,Observed,2–5,Recover compatible kit and test fresh,Package rights,PLANNED
+P1,Root paths drifted,Dockerfile,Operator cannot build,Missing build inputs,High,Observed,1–3,Choose one release root,Packaging decision,PLANNED
+P1,Inactive root tests,R/.github/workflows/test.yml,Undetected regressions,Nested job only,High,Observed,1–2,Run tests against canonical tree,Root decision,PLANNED
+P1,Uneven evidence,S/ops/evidence.py,Unreliable comparisons,53 populated TTM objects of 56,High,Observed,3–7,Track field completeness and review dates,Raw access,PLANNED
+P1,Recovery not rehearsed here,S/ops/recovery.py,Potential history loss,Unverified target restore,High,Unknown,1–3,Cold drill with hashed inventory,Install kit,PLANNED
+P2,Two release copies,FILES.csv,Operator confusion,Future divergence,Medium,High,2–4,Generate distributions from single source,Canonical root,PLANNED
+P2,Widget replacement,S/ops/library.py,Browser privacy risk,Exact string dependency,High,Medium,1–2,Separate offline asset plus browser check,UI build,PLANNED
+P2,Concentrated persistence,S/ops/store.py,Harder recovery changes,17 internal importers,Medium,High,3–6,Write state transition tests first,Supported runtime,PLANNED
+P2,Model complexity,S/valuation.py,Slow financial review,843 lines and many assumptions,Medium,High,3–7,Golden cases by calculation family,Reviewed fixtures,PLANNED
+P2,Three value conventions,S/finance.py and valuation.py,Misread fair value,Cash proxies differ,High,Medium,2–4,Display method units and exclusions,Metric dictionary,PLANNED
+P2,Short validation,S/forecast.py,False confidence,Six origins,Medium,High,4–10,Extend licensed out-of-sample review,Historical rights,PLANNED
+P2,Limited run fingerprint,S/pipeline.py,Drifting outputs,Top-level Python only,Medium,Medium,1–2,Include dependency and template versions,Build manifest,PLANNED
+P3,Large UI scripts,S/ops/ui/app.js,Slower UI updates,1086 lines,Low,Medium,2–5,Separate view logic after tests,Browser suite,PLANNED

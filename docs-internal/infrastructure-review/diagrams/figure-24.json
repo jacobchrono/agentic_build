@@ -1,0 +1,4 @@
+{
+  "title": "Reporting destinations",
+  "flow": "Gold frame>report.py>Excel + Word>validate>Draft folder|Frozen snapshot>research.py>HTML note>private>Library reader"
+}

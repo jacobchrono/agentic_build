@@ -1,0 +1,8 @@
+{
+  "title": "Where maintenance effort goes",
+  "flow": {
+    "application + scripts": 15147,
+    "tests": 3012,
+    "manuals": 1646
+  }
+}

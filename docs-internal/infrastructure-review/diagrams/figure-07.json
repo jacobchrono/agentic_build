@@ -1,0 +1,4 @@
+{
+  "title": "C4 context",
+  "flow": "Providers [external]>approved pulls>Research machine>drafts>Operator|GitHub [external]>site if active>Browser>analysis>Reader"
+}

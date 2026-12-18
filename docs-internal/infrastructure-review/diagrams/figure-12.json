@@ -1,0 +1,4 @@
+{
+  "title": "Acquisition channels",
+  "flow": "EDGAR [external]>facts>Public collector>hash>Gzip cache|Finnhub [optional]>private>finnhub.py>normalize>DuckDB"
+}

@@ -1,0 +1,244 @@
+﻿path,bytes,category,physical lines,functions,classes,internal imports
+.dockerignore,216,packaging,9,0,0,
+.gitignore,152,packaging,10,0,0,
+Dockerfile,1029,packaging,14,0,0,
+README.md,8014,packaging,56,0,0,
+compose.yaml,1006,packaging,31,0,0,
+docs/ACCEPTANCE.md,8645,packaging,46,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/.dockerignore,285,packaging,14,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/.github/workflows/test.yml,370,packaging,16,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/.gitignore,171,packaging,13,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/ACCEPTANCE.md,8645,packaging,46,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/.env.example,41,packaging,1,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/.gitignore,101,packaging,10,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/AGENTS.md,2942,packaging,36,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/ARCHITECTURE.md,5546,packaging,32,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/DECISIONS.md,2369,packaging,13,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/DEPLOYMENT.md,19255,packaging,225,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/FINNHUB.md,5869,packaging,56,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/MASTER_SPEC.md,56551,packaging,337,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/METHODOLOGY.md,11560,packaging,61,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/OPERATIONS.md,24882,packaging,179,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/PLAN.md,6643,packaging,67,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/README.md,5165,packaging,61,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/RESEARCH.md,4113,packaging,38,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/SECURITY.md,4237,packaging,21,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/STATUS.md,23557,packaging,127,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/TECHNICAL_DEBT.md,9018,packaging,61,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/VALUATION.md,8836,packaging,80,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/pyproject.toml,793,packaging,36,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/audit.py,5440,packaging,144,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/cache_wheels.py,3267,packaging,85,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/check_bond_views.py,5104,packaging,116,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/check_offline.py,5268,packaging,142,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/convert.sh,494,packaging,12,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/openoffice_export.py,3156,packaging,104,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/__init__.py,134,packaging,5,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/agents.py,3717,packaging,99,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/bonds.py,10402,packaging,266,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/cli.py,2458,packaging,73,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/company.py,6639,packaging,198,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/contracts.py,1813,packaging,70,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/daily.py,4445,packaging,118,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/finance.py,6028,packaging,174,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/finnhub.py,15911,packaging,414,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/forecast.py,5455,packaging,142,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/network.py,1647,packaging,57,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/offline.py,10554,packaging,299,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/__init__.py,0,packaging,0,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/claims.py,9659,packaging,307,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/cli.py,8399,packaging,237,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/console.py,9920,packaging,285,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/coverage.py,7153,packaging,221,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/demo.py,1982,packaging,52,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/engine.py,19300,packaging,516,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/evidence.py,10318,packaging,296,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/inventory.py,5225,packaging,135,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/library.py,3627,packaging,110,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/limits.py,2631,packaging,77,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/maintenance.py,8069,packaging,199,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/model.py,9725,packaging,272,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/onboarding.py,20962,packaging,538,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/recovery.py,6676,packaging,207,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/report.py,5228,packaging,136,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/roster.py,7971,packaging,203,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/schedule.py,9029,packaging,276,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/store.py,19623,packaging,523,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/ui/app.js,42954,packaging,1086,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/ui/index.html,2477,packaging,74,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/ui/library.html,3494,packaging,38,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/ui/style.css,18036,packaging,1119,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/verification.py,10735,packaging,268,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/web.py,6259,packaging,186,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/pipeline.py,5100,packaging,125,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/providers.py,6679,packaging,199,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/public_data.py,21245,packaging,591,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/public_sources.py,6909,packaging,159,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/reader.py,3242,packaging,95,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/report.py,13208,packaging,356,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/research.html,10949,packaging,149,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/research.py,12937,packaging,300,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/robots.py,4383,packaging,121,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/source_policy.csv,3876,packaging,13,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/valuation.py,29940,packaging,843,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/valuation_cli.py,6413,packaging,188,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/warehouse.py,5303,packaging,149,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_agents.py,1071,packaging,37,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_bonds.py,2635,packaging,69,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_committee.py,15619,packaging,408,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_company.py,2599,packaging,85,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_core.py,155,packaging,8,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_data.py,2129,packaging,69,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_demo.py,1035,packaging,31,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_finnhub.py,7770,packaging,228,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_forecast.py,5367,packaging,155,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_infrastructure.py,12591,packaging,322,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_math.py,1493,packaging,46,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_offline.py,7469,packaging,200,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_onboarding.py,12002,packaging,344,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_operations.py,4968,packaging,126,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_private_coverage.py,2044,packaging,59,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_public.py,9017,packaging,252,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_reader.py,1544,packaging,45,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_research.py,2987,packaging,88,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_valuation.py,9182,packaging,248,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_web.py,8654,packaging,192,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis-GitHub/aegis-capital/uv.lock,144712,packaging,1174,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Aegis.cmd,320,packaging,14,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/Dockerfile,1043,packaging,14,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/OFFLINE.md,13160,packaging,148,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/README.md,8182,packaging,58,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/aegis,140,packaging,5,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/compose.loopback.yaml,207,packaging,5,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/compose.yaml,1201,packaging,54,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/docs/.nojekyll,0,packaging,0,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/docs/app.js,39410,packaging,884,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/docs/bonds.json,31297,packaging,1,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/docs/index.html,1670,packaging,48,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/docs/mark.svg,219,packaging,1,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/docs/quote.html,1233,packaging,40,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/docs/quote.js,1722,packaging,48,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/docs/snapshot.json,1349238,packaging,1,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/docs/style.css,12604,packaging,856,0,0,
+docs/Aegis-1.0-linux-x86_64/Aegis-1.0/offline.py,2831,packaging,98,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/.dockerignore,285,config,14,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/.github/workflows/test.yml,370,config,16,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/.gitignore,171,config,13,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/ACCEPTANCE.md,8645,manual,46,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/.env.example,41,config,1,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/.gitignore,101,config,10,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/AGENTS.md,2942,manual,36,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/ARCHITECTURE.md,5546,manual,32,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/DECISIONS.md,2369,manual,13,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/DEPLOYMENT.md,19255,manual,225,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/FINNHUB.md,5869,manual,56,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/MASTER_SPEC.md,56551,manual,337,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/METHODOLOGY.md,11560,manual,61,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/OPERATIONS.md,24882,manual,179,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/PLAN.md,6643,manual,67,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/README.md,5165,manual,61,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/RESEARCH.md,4113,manual,38,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/SECURITY.md,4237,manual,21,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/STATUS.md,23557,manual,127,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/TECHNICAL_DEBT.md,9018,manual,61,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/VALUATION.md,8836,manual,80,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/pyproject.toml,793,config,36,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/audit.py,5440,scripts,144,2,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/cache_wheels.py,3267,scripts,85,2,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/check_bond_views.py,5104,scripts,116,3,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/check_offline.py,5268,scripts,142,3,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/convert.sh,494,scripts,12,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/scripts/openoffice_export.py,3156,scripts,104,5,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/__init__.py,134,research,5,0,0,network
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/agents.py,3717,research,99,2,0,contracts
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/bonds.py,10402,research,266,6,0,public_sources
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/cli.py,2458,research,73,1,0,finnhub pipeline public_data public_sources valuation_cli
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/company.py,6639,research,198,5,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/contracts.py,1813,research,70,0,7,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/daily.py,4445,research,118,5,2,network public_sources
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/finance.py,6028,research,174,9,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/finnhub.py,15911,research,414,11,2,daily network public_sources warehouse
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/forecast.py,5455,research,142,4,0,daily
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/network.py,1647,research,57,3,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/offline.py,10554,research,299,3,1, cli demo engine evidence inventory ops recovery research store valuation_cli web
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/__init__.py,0,operations,0,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/claims.py,9659,operations,307,11,4,contracts store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/cli.py,8399,operations,237,6,0,coverage daily engine evidence maintenance model network onboarding public_sources schedule store verification web
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/console.py,9920,operations,285,9,1,claims evidence store verification
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/coverage.py,7153,operations,221,10,0, company onboarding public_data public_sources store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/demo.py,1982,operations,52,1,1,engine model
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/engine.py,19300,operations,516,8,6,claims contracts evidence model store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/evidence.py,10318,operations,296,7,0,claims company coverage forecast public_data public_sources store valuation
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/inventory.py,5225,operations,135,3,0,evidence onboarding public_sources
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/library.py,3627,operations,110,6,0,evidence inventory public_sources research store valuation
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/limits.py,2631,operations,77,3,3,contracts
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/maintenance.py,8069,operations,199,6,0,evidence limits store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/model.py,9725,operations,272,9,3,contracts engine limits network store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/onboarding.py,20962,operations,538,17,1, company evidence providers public_data public_sources store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/recovery.py,6676,operations,207,7,0,maintenance store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/report.py,5228,operations,136,2,0,verification
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/roster.py,7971,operations,203,7,0,providers store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/schedule.py,9029,operations,276,10,1,evidence finnhub public_data public_sources store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/store.py,19623,operations,523,30,3,limits verification
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/ui/app.js,42954,operations,1086,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/ui/index.html,2477,operations,74,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/ui/library.html,3494,operations,38,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/ui/style.css,18036,operations,1119,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/verification.py,10735,operations,268,3,0,claims engine evidence model store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/ops/web.py,6259,operations,186,15,0,console evidence library maintenance report
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/pipeline.py,5100,research,125,2,0,agents contracts finance providers report warehouse
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/providers.py,6679,research,199,5,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/public_data.py,21245,research,591,11,0,company public_sources
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/public_sources.py,6909,research,159,3,0,network robots
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/reader.py,3242,research,95,3,1,contracts public_sources
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/report.py,13208,research,356,5,0,agents providers
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/research.html,10949,research,149,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/research.py,12937,research,300,7,0,daily forecast public_data public_sources reader
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/robots.py,4383,research,121,6,1,network
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/source_policy.csv,3876,data,13,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/valuation.py,29940,research,843,16,4,company contracts daily finance finnhub forecast providers store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/valuation_cli.py,6413,research,188,2,0,company evidence providers store valuation
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/src/aegis/warehouse.py,5303,research,149,6,0,providers
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_agents.py,1071,tests,37,2,0,agents contracts finance providers report
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_bonds.py,2635,tests,69,3,0,bonds public_sources
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_committee.py,15619,tests,408,15,0,claims demo engine evidence model ops public_sources report schedule store verification
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_company.py,2599,tests,85,3,0,company public_data public_sources
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_core.py,155,tests,8,1,0,contracts
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_data.py,2129,tests,69,4,0,contracts providers warehouse
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_demo.py,1035,tests,31,2,0,aegis pipeline
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_finnhub.py,7770,tests,228,11,0,aegis providers
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_forecast.py,5367,tests,155,10,1,daily forecast
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_infrastructure.py,12591,tests,322,16,1,aegis engine limits maintenance model ops store verification web
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_math.py,1493,tests,46,4,0,contracts finance providers
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_offline.py,7469,tests,200,8,0,aegis daily finnhub inventory maintenance public_sources reader recovery store web
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_onboarding.py,12002,tests,344,16,0,aegis evidence ops providers public_data public_sources
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_operations.py,4968,tests,126,6,0,limits model ops store
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_private_coverage.py,2044,tests,59,3,0,evidence ops
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_public.py,9017,tests,252,8,0,public_data public_sources
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_reader.py,1544,tests,45,3,0,reader
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_research.py,2987,tests,88,5,0,research
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_valuation.py,9182,tests,248,9,0,aegis claims evidence valuation valuation_cli
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/tests/test_web.py,8654,tests,192,8,0,claims model ops store web
+docs/Aegis-1.0-source/Aegis-1.0/Aegis-GitHub/aegis-capital/uv.lock,144712,config,1174,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Aegis.cmd,320,launcher,14,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/Dockerfile,1043,config,14,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/OFFLINE.md,13160,manual,148,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/README.md,8182,manual,58,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/aegis,140,launcher,5,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/compose.loopback.yaml,207,config,5,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/compose.yaml,1201,config,54,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/docs/.nojekyll,0,packaging,0,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/docs/app.js,39410,dashboard,884,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/docs/bonds.json,31297,data,1,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/docs/index.html,1670,dashboard,48,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/docs/mark.svg,219,packaging,1,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/docs/quote.html,1233,dashboard,40,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/docs/quote.js,1722,dashboard,48,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/docs/snapshot.json,1349238,data,1,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/docs/style.css,12604,dashboard,856,0,0,
+docs/Aegis-1.0-source/Aegis-1.0/offline.py,2831,launcher,98,2,0,offline
+docs/Aegis-1.0.bundle,665562,packaging,0,0,0,
+docs/Coverage.json,81532,packaging,3133,0,0,
+docs/OFFLINE.md,13160,packaging,148,0,0,
+docs/SHA256SUMS,584,packaging,7,0,0,
+docs/Source-policy.csv,3876,packaging,13,0,0,

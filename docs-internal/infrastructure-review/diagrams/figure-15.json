@@ -1,0 +1,4 @@
+{
+  "title": "DuckDB relationships",
+  "flow": "batches>snapshot>dim_security>security>fact_price_daily|dim_security>issuer>Financial facts>analysis>gold_current"
+}

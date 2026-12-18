@@ -1,0 +1,4 @@
+{
+  "title": "Actual execution",
+  "flow": "ops/cli.py>submit>runs + tasks>lease>engine.worker|engine.perform>ask>Model [optional]>typed result>Store.finish"
+}

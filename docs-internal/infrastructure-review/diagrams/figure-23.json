@@ -1,0 +1,4 @@
+{
+  "title": "Recommendation gate",
+  "flow": "Eligible packet>review>Controls>clear>Paper stance|Missing or veto>override>Insufficient evidence>escalate>Operator"
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Batch transformations",
+  "flow": "Raw bytes>compress>Bronze>parse>Silver Parquet|Silver Parquet>load>DuckDB>calculate>Gold metrics"
+}
