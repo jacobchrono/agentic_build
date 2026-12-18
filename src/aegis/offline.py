@@ -19,7 +19,7 @@ from .ops.evidence import SNAPSHOT
 from .ops.inventory import coverage
 from .ops.recovery import models, recover, save
 from .ops.store import private_path
-from .paths import PROJECT, private_home, outside_project
+from .paths import PROJECT, outside_project, private_home
 
 
 def serve(home, port):
@@ -106,8 +106,9 @@ def main():
             )
             return
         if cmd == "verify":
-            import pytest
             from tempfile import TemporaryDirectory
+
+            import pytest
 
             os.chdir(PROJECT)
             os.environ.pop("AEGIS_OPS_TOKEN", None)

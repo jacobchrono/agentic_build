@@ -19,7 +19,7 @@ for path in files:
         if not target.is_relative_to(root) or not target.is_file():
             errors.append(path.name)
         elif ref.fragment:
-            titles = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf8"), re.M)
+            titles = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf8"), re.MULTILINE)
             if ref.fragment not in [re.sub(r"[^\w -]", "", t.lower()).replace(" ", "-") for t in titles]:
                 errors.append(path.name)
 if errors:

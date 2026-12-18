@@ -46,9 +46,8 @@ def validate(folder=ROOT / "docs"):
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != hashes[name]:
             raise ValueError(f"Unreviewed changes to {name}")
-        if name.endswith(".json"):
-            if not json.loads(data)["issuers"]:
-                raise ValueError("Empty snapshot")
+        if name.endswith(".json") and not json.loads(data)["issuers"]:
+            raise ValueError("Empty snapshot")
         assets[name] = data
     for name in ("index.html", "quote.html"):
         for url in re.findall(r'(?:href|src)="([^"]+)"', assets[name].decode()):

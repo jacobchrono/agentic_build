@@ -259,7 +259,8 @@ def main():
     args = parser.parse_args()
     if args.personal_reader:
         parser.error("Google News RSS search is disabled by source policy")
-    from .paths import PROJECT as root, SNAPSHOT as snapshot
+    from .paths import PROJECT as root
+    from .paths import SNAPSHOT as snapshot
     if not (root / "pyproject.toml").is_file() or not snapshot.is_file():
         parser.error("Run from the Git checkout with uv run aegis-research")
     symbols, key = [], None

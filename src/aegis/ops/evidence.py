@@ -6,7 +6,7 @@ import re
 from datetime import UTC, datetime
 
 from ..company import trailing
-from ..paths import SNAPSHOT as SNAPSHOT
+from ..paths import SNAPSHOT
 from ..public_data import ACCESSION, iso
 from ..public_sources import ISSUERS, endpoints
 from ..valuation import restriction, statements

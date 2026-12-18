@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from aegis import offline
 from aegis.ops.evidence import packet, vetoes
-from aegis.ops.store import Store, SWITCHES
+from aegis.ops.store import SWITCHES, Store
 from aegis.ops.web import application
 from aegis.paths import SNAPSHOT
 

@@ -350,6 +350,7 @@ def market_window(frame, cfg):
         raise ValueError("Invalid market timestamps")
     cutoff = pd.Timestamp(cfg.cutoff)
     import exchange_calendars as xc
+
     from .finnhub import finalized
 
     cal = xc.get_calendar("XNYS")

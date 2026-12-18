@@ -5,8 +5,8 @@ import subprocess
 import sys
 from importlib.resources import files
 from threading import Thread
-from urllib.request import build_opener, ProxyHandler
 from urllib.error import HTTPError
+from urllib.request import ProxyHandler, build_opener
 
 import pytest
 
