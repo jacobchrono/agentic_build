@@ -55,6 +55,10 @@ def output(db, report, action, symbol, metric):
         from .operating_forecast import operating_forecast
 
         return operating_forecast(report, symbol)
+    if action == "ratios":
+        from .analytics import ratios
+
+        return ratios(report, symbol)
     if action in ("analyze", "issues"):
         from .performance import performance
 
@@ -134,6 +138,7 @@ def run(argv):
             "quality",
             "sources",
             "validate",
+            "ratios",
             "analyze",
             "forecast",
             "issues",
@@ -163,7 +168,7 @@ def run(argv):
         or bool(args.metric) != (action == "lineage")
         or args.symbol
         and action
-        not in (*per_company, "coverage", "quality", "freshness", "analyze", "issues", "forecast")
+        not in (*per_company, "coverage", "quality", "freshness", "ratios", "analyze", "issues", "forecast")
         or args.html
         and action not in ("analyze", "forecast")
         or args.dry_run != (action == "refresh")

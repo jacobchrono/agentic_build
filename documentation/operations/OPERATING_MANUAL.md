@@ -87,3 +87,5 @@ Expect a keyed folder containing market and quarterly workbooks, a quarterly Wor
 - [Refresh](../data/DATA_MANAGEMENT.md) covers connected capture, offline replay and data checks. Website changes require [separate review](../website/WEBSITE_MAINTENANCE.md).
 - Run `.\aegis.ps1 test` from a stopped, clean development checkout. Expect pytest totals, temporary fixture writes and no live provider traffic. See [verification](../development/TESTING.md) for the complete gate.
 - Stop all writers before the [backup and restore procedure](BACKUP_AND_RECOVERY.md). Keep receipts separately. For failures use the [symptom guide](TROUBLESHOOTING.md).
+
+Use `.\aegis.ps1 data ratios MSFT` for [extended historical ratios](../financial-models/FINANCIAL_METHODOLOGY.md#extended-historical-ratios) and review all eligibility holds.

@@ -26,3 +26,5 @@ Windows PowerShell at the project root. Use the same absolute `AEGIS_HOME` and p
 | Fresh restore | `.\aegis.ps1 restore $copy $new` |
 
 Set `$copy` and `$new` per [recovery](BACKUP_AND_RECOVERY.md). Never overwrite existing state. Check the printed paths, dates and missing inputs before using a result. [Operating manual](OPERATING_MANUAL.md) · [Troubleshooting](TROUBLESHOOTING.md)
+
+Use `.\aegis.ps1 data ratios MSFT` for [extended historical ratios](../financial-models/FINANCIAL_METHODOLOGY.md#extended-historical-ratios) and review all eligibility holds.

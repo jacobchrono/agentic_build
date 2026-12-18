@@ -65,3 +65,21 @@ Snapshot money is in absolute USD. Free cash flow equals operating cash flow les
 From the root after [setup](../getting-started/INSTALLATION.md), `.\aegis.ps1 value PFE` uses frozen evidence. To add private assumptions use `.\aegis.ps1 value PFE --inputs $assumptions --market $market --authorized` only with approved absolute file paths. Match [Inputs](../../src/aegis/valuation.py), including symbol, timezone-aware cutoff and evidence. The [Market schema](../../src/aegis/providers.py) requires compatible total-return data for beta. Never substitute raw prices silently.
 
 For authorized raw daily closes use `.\aegis.ps1 research --csv $prices --authorized`. Use a local CSV with exact header `symbol,date,close,currency,basis`, covered symbols, YYYY-MM-DD dates, unique observations, USD and `raw`. The [forecast](../../src/aegis/forecast.py) compares ARIMA(1,1,0) on log levels, AR(2) and MA(1) on log returns over five sessions. Six walk-forward windows compare terminal absolute error with the last-price baseline. The primary result follows fixed model order. Short histories, stale sessions, large moves or fit errors may withhold results. A historical error score is no guarantee of future accuracy.
+
+## Extended historical ratios
+
+From an installed checkout run `.\aegis.ps1 data ratios MSFT --as-of 2026-12-18T12:00:00Z --json` or substitute forecast for ratios. Both print private JSON offline without credentials, provider cost or persistent writes. Omit the ticker for MSFT, AAPL and PFE. Forecast projects annual flows from trailing margins and comparable growth. Inspect holdouts against persistence and avoid interpreting a single vintage as a live test.
+
+ratios-1 adds additional to each eligible historical-1 period. Inspect issuer withheld and period blocked first. Preserve accessions, vintage, cutoff, calculation time, sources and warnings. VALID describes arithmetic only. Never substitute zero for null. Inspect data issues before requesting an authorized refresh for missing, stale or misaligned facts. Sector holds require specialized models.
+
+Each measure includes the formula and USD inputs. Working capital subtracts current liabilities (currentDebt) from current assets. Cash coverage uses reported equivalents without certifying availability. Debt ratios use only noncurrent long-term debt. Assets over equity and OCF over current liabilities use closing balances. Capex over OCF measures investment intensity. Profit less OCF flags earnings to investigate. FCF over profit measures conversion. Denominators must be positive. Compare like periods only. Quarterly flows are unannualized. Multiples end in x. OCF less capex alone cannot establish FCFF.
+
+### Research functions in aegis.analytics
+
+Synthetic example with USD price, current FCFF in USD millions, annual WACC and terminal growth fractions, debt and excess cash in USD millions and million shares.
+
+    python -c "from aegis.analytics import implied_growth_v1; print(implied_growth_v1(95,100,.10,0,70,20,10))"
+
+Discount five annual FCFFs growing at g and the year-five Gordon value (year-six FCFF divided by WACC less terminal growth). Add excess cash, subtract debt and divide by shares. At zero growth 100 / 0.10 gives 1000 enterprise value and (1000+20-70)/10 gives $95. Bisection solves for g between -50% and +100% with relative price tolerance 1e-9. Use only for positive sustainable corporate FCFF without other claims. Exclude financial and regulated issuers manually. This scalar inversion has no issuer context.
+
+risk_v2 requires a total-return adjusted pandas Series and independent expected daily DatetimeIndex including the opening observation and at least two returns. Momentum is final over initial price less one. Annual volatility uses sample standard deviation of simple returns times square root of 252 assuming stationary uncorrelated returns. Drawdown is minimum price over running peak less one. Outputs are fractions. Verify adjustment basis and cutoff externally. Neither function feeds decisions.

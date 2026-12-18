@@ -78,3 +78,5 @@ Python, pandas, NumPy, statsmodels, DuckDB, PyArrow and SQLite handle analysis a
 | `docs-internal/` and `release/` | Ignored local review records and build artifacts |
 
 Start with [offline setup](documentation/getting-started/OFFLINE_SETUP.md), [data and refresh](documentation/data/DATA_MANAGEMENT.md), [financial methodology](documentation/financial-models/FINANCIAL_METHODOLOGY.md), [agents](documentation/agents/AGENT_OPERATIONS.md), [backup](documentation/operations/BACKUP_AND_RECOVERY.md) or [testing](documentation/development/TESTING.md). Read [security](SECURITY.md) before sharing. Public-source availability does not establish redistribution rights. Git history can retain material removed from the current site.
+
+Use `.\aegis.ps1 data ratios MSFT` for [extended historical ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md#extended-historical-ratios) and review all eligibility holds.

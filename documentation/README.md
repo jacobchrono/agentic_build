@@ -29,3 +29,5 @@ Jacob Clement maintains this documentation. Each row points to the procedure to 
 | Recover old plans or manuals | [Historical records](reference/HISTORICAL_DOCUMENTATION.md) |
 
 [Project overview](../README.md) · [Security](../SECURITY.md) · [Change log](../CHANGELOG.md)
+
+Use `.\aegis.ps1 data ratios MSFT` for [extended historical ratios](financial-models/FINANCIAL_METHODOLOGY.md#extended-historical-ratios) and review all eligibility holds.
