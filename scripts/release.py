@@ -59,8 +59,13 @@ def main():
         parser.error("Review and commit tracked changes first")
     validate()
     approved = (ROOT / "scripts/release-files.txt").read_text().splitlines()
-    if not approved or any(name.startswith(("/", ".")) and name not in {".env.example", ".gitattributes", ".gitignore", ".dockerignore"}
-                           or ".." in name or "\\" in name for name in approved):
+    project_files = {".env.example", ".gitattributes", ".gitignore",
+                     ".dockerignore", ".github/workflows/test.yml"}
+    if not approved or any(
+        (name.startswith(("/", ".")) and name not in project_files)
+        or ".." in name or "\\" in name or name.startswith("docs-internal/")
+        for name in approved
+    ):
         parser.error("Invalid source manifest")
     commit = git("rev-parse", "HEAD").decode().strip()
     raw = git("archive", "--format=zip", commit, "--", *approved)

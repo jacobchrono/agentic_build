@@ -1,6 +1,7 @@
 .dockerignore
 .env.example
 .gitattributes
+.github/workflows/test.yml
 .gitignore
 AGENTS.md
 Aegis.cmd
