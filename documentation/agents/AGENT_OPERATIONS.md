@@ -16,11 +16,10 @@ $history | Select-Object id,symbol,state,provider
 $run = ($history | Select-Object -First 1).id
 if ($run) {
     .\aegis.ps1 ops trace $run
-    .\aegis.ps1 ops verify $run
 }
 ```
 
-Expect a mock draft or a diagnostic. Keep traces private. For normal review omit the new home and demo steps and select the intended ID. Check failed tasks, leases, budget holds and evidence timestamps. Verification checks lineage and receipts, not the quality of an opinion. Stop on unresolved failure. Use `.\aegis.ps1 ops pause all` for a deliberate administrative hold. Preserve the ledger. Never automatically resume restored state.
+Expect a mock draft or a diagnostic. Keep traces private. For normal review omit the new home and demo steps and select the intended ID. Check failed tasks, leases, budget holds and evidence timestamps. For an eligible local or hosted draft, run `.\aegis.ps1 ops verify $run` to check lineage and receipts. The verifier requires a live draft and rejects scripted runs by design. Verification cannot establish the quality of an opinion. Stop on unresolved failure. Use `.\aegis.ps1 ops pause all` for a deliberate administrative hold. Preserve the ledger. Never automatically resume restored state.
 
 ## Committee boundaries
 

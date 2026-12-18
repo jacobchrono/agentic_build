@@ -16,4 +16,6 @@ py -3.12 -I -X utf8 offline.py install
 .\aegis.ps1 test
 ```
 
-Use `python3.12 -I offline.py install` and `sh ./aegis verify` on Linux. Windows `Aegis.cmd` remains a legacy kit shortcut, including WSL dispatch for manylinux kits. Prefer native PowerShell. A hash mismatch, missing distribution or partial installation calls for a rebuilt kit and fresh extraction. Do not reuse half-installed environments or bypass hashes. Windows and Linux offline installation have yet to pass a complete machine rehearsal.
+If the Windows Python launcher cannot find your interpreter, substitute the full path to a trusted CPython 3.12 executable, for example `& $python312 -I -X utf8 offline.py install` after setting `$python312`. Keep this executable installed because the virtual environment depends on its base interpreter.
+
+Use `python3.12 -I offline.py install` and `sh ./aegis verify` on Linux. Windows `Aegis.cmd` remains a legacy kit shortcut, including WSL dispatch for manylinux kits. Prefer native PowerShell. A hash mismatch, missing distribution or partial installation calls for a rebuilt kit and fresh extraction. Do not reuse half-installed environments or bypass hashes. The Windows x64 kit was installed from 72 local wheels on CPython 3.12.14 in a fresh temporary extraction. A second physical computer and Linux remain unverified.

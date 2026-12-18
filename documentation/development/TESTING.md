@@ -25,4 +25,6 @@ The [workflow](../../.github/workflows/test.yml) provisions dependencies online 
 
 ## Current limitations and roadmap
 
-Local diagnostic tests ran outside the complete locked stack. DuckDB, exchange calendars, the Agents SDK and Windows symlink privileges limited coverage. No clean installation, image build, Office rendering, live feed, hosted model, local inference or full populated warehouse recovery has been certified. Next verify locked Windows and Linux environments, rehearse recovery with representative authorized state, then review stale inputs and provider permissions. Expand automation only after these checks.
+Windows CPython 3.12.14 with uv 0.9.26 passed the locked dependency, compile, Ruff, site and link checks on December 18, 2026. Pytest reported 150 passes, three Windows symlink skips and 162 dependency warnings. Native junction and hard-link cases ran separately and passed. Windows error 1314 skips only creation of a symbolic link. On an approved host with symlink privileges, require these cases to run too. An access-denied error for NTFS links in a restricted sandbox is a separate environment failure. Use native Windows temporary storage. Do not relax permissions on private data.
+
+Review statsmodels compatibility with NumPy and pandas before the next dependency refresh. Linux kit installation, Docker builds, visual Office inspection, live providers, inference and a replacement computer remain outside this Windows check.

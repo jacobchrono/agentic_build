@@ -12,7 +12,7 @@ From the repository root in Windows PowerShell, preview the saved website with s
 .\aegis.ps1 dashboard
 ```
 
-Open [the local website](http://127.0.0.1:8000/). Press Ctrl+C to stop. Widgets are disabled in preview. Remote Pages settings have not been verified.
+Open [the local website](http://127.0.0.1:8000/). Press Ctrl+C to stop. Widgets are disabled in preview. See [the last verified Pages deployment](documentation/website/WEBSITE_MAINTENANCE.md) before sharing an external link.
 
 For private work, install uv and CPython 3.12 per the [installation guide](documentation/getting-started/INSTALLATION.md). Review the private storage location first. The sync step may download packages.
 
@@ -55,10 +55,10 @@ flowchart LR
 | Area | Evidence and scope |
 | --- | --- |
 | Cached data | December 13, 2026 snapshot of 56 issuers, 1,120 quarters, 336 annual observations and 486 yield dates. September 30 bond sample contains 1,083 individual bonds plus grouped disclosures. Check each observation date. |
-| Locally checked | Snapshot integrity, selected financial fixtures, offline inventory, authenticated routes, statement-only Pfizer valuation, HTML draft and isolated SQLite recovery. Limited diagnostic environment. |
+| Locally checked | Locked Windows CPython 3.12 environment, snapshot integrity, financial fixtures, offline inventory, authenticated routes, mock committee, forecast tests, report generation and isolated recovery. |
 | Demonstrations | Five synthetic companies drive Excel and Word examples. A scripted committee exercises workflow controls. Neither demonstrates autonomous performance. |
-| Implemented, awaiting full validation | Licensed input workflows, forecasts, complete DCF cases, 12-role model-assisted review, Docker and clean Windows/Linux kits. External collection and inference require separate authorization. |
-| Next | Rehearse the locked Windows environment and full restore, resolve remaining platform issues, review publication rights and capture freshness. |
+| Implemented, awaiting full validation | Licensed live inputs, real model-assisted review, Docker and Linux kit installation. External collection and inference require separate authorization. |
+| Next | Review the deployed site and historical exposure. Verify symlink behavior on a privileged test host and rehearse recovery on a second computer. |
 
 Python, pandas, NumPy, statsmodels, DuckDB, PyArrow and SQLite handle analysis and storage. FastAPI and Uvicorn serve private views. Jinja, XlsxWriter and python-docx render drafts. The static site uses HTML, CSS and JavaScript. The Agents SDK is used for bounded committee work.
 

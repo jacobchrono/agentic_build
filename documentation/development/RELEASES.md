@@ -14,10 +14,10 @@ Use a trusted connected build host matching the target platform, architecture an
 $build = Join-Path $env:TEMP ("aegis-kit-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $build
 uv export --locked --no-emit-project --format requirements-txt --output-file "$build\requirements.txt"
-py -3.12 -m pip download --only-binary=:all: --require-hashes -r "$build\requirements.txt" -d "$build\wheels"
+py -3.12 -m pip download --no-deps --only-binary=:all: --require-hashes -r "$build\requirements.txt" -d "$build\wheels"
 py -3.12 scripts/release.py release/windows-cp312.zip --wheels "$build\wheels"
 ```
 
-On Linux from the root use Bash with `build=$(mktemp -d)`, repeat the export using `"$build/requirements.txt"`, use `python3.12 -m pip download --only-binary=:all: --require-hashes -r "$build/requirements.txt" -d "$build/wheels"` and `python3.12 scripts/release.py release/linux-cp312.zip --wheels "$build/wheels"`. Record the exact target OS and architecture in the receipt. Keep dev dependencies for offline tests. Pure `py3-none-any` wheels may be portable. Compiled Windows and manylinux wheels cannot be interchanged. If a binary is unavailable, stop and resolve compatibility on the build host.
+On Linux from the root use Bash with `build=$(mktemp -d)`, repeat the export using `"$build/requirements.txt"`, use `python3.12 -m pip download --no-deps --only-binary=:all: --require-hashes -r "$build/requirements.txt" -d "$build/wheels"` and `python3.12 scripts/release.py release/linux-cp312.zip --wheels "$build/wheels"`. Record the exact target OS and architecture in the receipt. Keep dev dependencies for offline tests. Pure `py3-none-any` wheels may be portable. Compiled Windows and manylinux wheels cannot be interchanged. If a binary is unavailable, stop and resolve compatibility on the build host.
 
 The builder verifies wheel names and hashes against the lock and checks direct dependency presence. It cannot establish runtime or transitive compatibility on its own. Inspect the manifest, verify the external digest, extract to a fresh offline target, complete [offline installation](../getting-started/OFFLINE_SETUP.md), tests and [recovery rehearsal](../operations/BACKUP_AND_RECOVERY.md). Validate locked versions, launch, reports and asset loading. Do not mark an artifact distributable until all checks and redistribution review pass.

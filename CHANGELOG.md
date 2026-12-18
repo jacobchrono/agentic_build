@@ -1,5 +1,11 @@
 # Change log
 
+## Windows validation, December 18, 2026
+
+- Verified the CPython 3.12 lock and tested a clean installation with 72 local Windows wheels. No Python dependency version or financial formula changed.
+- Extended private storage checks to cover Windows junctions and hard links. Retained symbolic-link tests for systems that allow their creation.
+- Recorded the deployed Pages source and a public exposure finding in [website maintenance](documentation/website/WEBSITE_MAINTENANCE.md). No remote changes were made.
+
 ## Unreleased · Repository consolidation
 
 - Promoted the 1.0.0 source project, tests, tools and workflow to the repository root. Preserved the lock and public snapshot bytes.

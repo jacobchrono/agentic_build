@@ -15,4 +15,4 @@ Use the project root and a private terminal. Avoid pasting full traces, environm
 | Withheld forecasts, stale data or absent fair value | Inspect the draft, reconciliation flags, fiscal coverage, eligible inputs and dates. Never backfill a price by assumption. |
 | Job stuck or suspended | Review `.\aegis.ps1 status`, then [history and trace](../agents/AGENT_OPERATIONS.md). Preserve evidence and resolve lease, budget or source issues first. |
 | Backup refused or integrity error | Stop writers, check private file types, destination and free space. [Restore](BACKUP_AND_RECOVERY.md) a verified copy separately. Never edit the ledger by hand. |
-| WinError 1314 in link tests | Windows blocked creation of a test symlink. Use an approved developer environment with link privileges or run Linux CI. Keep assertions intact. |
+| WinError 1314 in link tests | Windows blocked creation of a test symlink. Only symbolic-link cases skip on error 1314. Native junction and hard-link checks still run on Windows. Use an approved environment with symlink privileges for the remaining checks. |
