@@ -1,6 +1,6 @@
 # Aegis development rules
 
-Use the existing main checkout for routine work. Inspect status and preserve all user changes. Explain any specific recovery or isolation need before using a temporary branch or worktree. Integrate validated work promptly when authorized. Follow the [Git workflow](documentation/development/GIT_WORKFLOW.md). Update documentation, test, inspect the staged diff and commit only intended files locally. Never rewrite shared history or force-push. Require explicit current-task authorization for remote publication, pushes and deployments.
+Work only in the existing authoritative local `main` checkout. Verify the root, origin, branch, commit, status and worktrees first. Record the starting commit and preserve all user changes. Never create branches, worktrees, detached development sessions or extra checkouts. Exceptions require Jacob's explicit authorization for that task. Stop on divergence, conflicting changes or another writer. Follow the [Git workflow](documentation/development/GIT_WORKFLOW.md). Test, update the owning guide, inspect the staged diff and commit only intended files locally to `main`. Never rewrite history or force-push. No automatic merges, pull requests, pushes or deployments. Obtain explicit current-task authorization for publication. Report starting and ending branches and commits, checks, pending changes and any remote actions.
 
 Maintain a single-operator, research-only investment analysis tool. Preserve user work. Inspect Git status, affected paths and private state before changes.
 

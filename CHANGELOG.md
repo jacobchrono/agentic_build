@@ -1,5 +1,9 @@
 # Change log
 
+## Unreleased development controls
+
+Aligned contributor, website, Windows and recovery instructions with the single main checkout. Documented verification for an existing wheel installation.
+
 ## Unreleased historical performance
 
 Added [offline statements and ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md), expanded annual checks, linked amendment references and a private HTML view. Fixed UTC reporting after read-only DuckDB restore. Included the warehouse and performance modules, documentation, tests and template in the source kit allowlist.

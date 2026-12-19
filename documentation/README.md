@@ -1,5 +1,7 @@
 # Operator and developer guide
 
+Before editing, read the [development rules](../AGENTS.md) and verify the [main checkout](development/GIT_WORKFLOW.md).
+
 For an offline MSFT, AAPL and PFE comparison, see [historical performance](financial-models/FINANCIAL_METHODOLOGY.md). It includes the private HTML export, fiscal alignment rules and exception review.
 
 Start a statement review with the [financial warehouse guide](data/FINANCIAL_WAREHOUSE.md). It covers offline inspection, schema, lineage, quality rules and isolated copies.

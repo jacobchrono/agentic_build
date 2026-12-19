@@ -4,13 +4,18 @@ Use main in the existing checkout. A repository stores snapshots and history. Th
 
 ## Daily PowerShell routine
 
-In GitHub Desktop select the repository and main, inspect Changes and use Fetch origin. Pull only with a clean working directory and no divergence. Use PowerShell for the fast-forward guarantee.
+Use the existing Aegis checkout. Check that the root is the approved project, the branch is `main` and origin points to `jacobchrono/agentic_build`. Inspect remote settings privately. Preserve all user changes. Record HEAD for recovery. Stop for unexpected worktrees, another writer, divergence or conflicting edits. The final two commands require a clean checkout and authorization to contact GitHub and update main.
+
+    git rev-parse --show-toplevel
+    git branch --show-current
+    git rev-parse HEAD
+    git worktree list
 
     git status -sb
     git fetch origin
     git merge --ff-only origin/main
 
-A remote is another repository. Origin names the configured GitHub remote. Fetch updates local knowledge of remote commits. Pull combines fetch and integration. A branch points to a commit. A fast-forward moves that pointer along existing history. A merge joins histories. Rebase recreates commits on another base. Never rewrite shared history. A worktree is an extra checkout sharing the repository. Reserve temporary branches and worktrees for specific isolation needs and integrate tested work promptly.
+A remote is another repository. Origin names the configured GitHub remote. Fetch updates local knowledge of remote commits. Pull combines fetch and integration. A branch points to a commit. A fast-forward moves that pointer along existing history. A merge joins histories. Rebase recreates commits on another base. Never rewrite shared history. A worktree is an extra checkout sharing the repository. Use only the existing main checkout. No new branches, worktrees, detached development, duplicate checkouts or pull requests. Any exception requires Jacob's explicit approval for the specific task. Scheduled jobs must acquire the shared exclusive lock before writing and stop if another job owns it.
 
 After editing, follow [testing](TESTING.md). Example for a README change from the root with the installed virtual environment.
 
@@ -48,7 +53,6 @@ A stash temporarily stores changes and normally omits untracked files. It cannot
     New-Item -ItemType Directory -Path $dest
     git bundle create "$dest/all.bundle" --all
     git bundle verify "$dest/all.bundle"
-    git clone -b main "$dest/all.bundle" "$dest/restore"
-    git -C "$dest/restore" fsck --full
+    git bundle list-heads "$dest/all.bundle" refs/heads/main
 
-A restored clone points to the bundle. Verify the recovered revision before reconnecting a remote. To inspect a previous version use git log and git show, then git switch --detach with the selected hash in the recovery clone only. Recreate the environment using [installation](../getting-started/INSTALLATION.md). Keep active Git metadata outside cloud synchronization if files reappear. For a separately approved move, clone into a fresh local folder, verify refs, transfer private state independently, test, then add the new checkout to Desktop. Retain the original.
+Compare the listed main revision with the recorded commit. Inspect history in place with `git log` and `git show`. For a separately authorized replacement computer, restore into an unused folder on that machine with `git clone -b main "$dest/all.bundle" "$dest/restore"` and check `git -C "$dest/restore" fsck --full`. The recovered origin points to the bundle. Verify HEAD before reconnecting to GitHub. Follow [installation](../getting-started/INSTALLATION.md).

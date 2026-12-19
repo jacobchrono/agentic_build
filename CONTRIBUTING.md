@@ -1,5 +1,7 @@
 # Development workflow
 
+Follow [AGENTS.md](AGENTS.md). Use only the existing `main` checkout. Commit reviewed changes locally on `main`. Do not create branches, worktrees, additional checkouts or pull requests. Any exception requires explicit approval from Jacob for that task.
+
 For financial changes preserve the [warehouse contract](documentation/data/FINANCIAL_WAREHOUSE.md), compare source hashes and test missing values, revisions and cutoff behavior offline.
 
 Read [development rules](AGENTS.md) and the [architecture](documentation/architecture/SYSTEM_ARCHITECTURE.md). Use the [main checkout](documentation/development/GIT_WORKFLOW.md) and [locked editable install](documentation/getting-started/INSTALLATION.md). Reproduce the issue with a synthetic test and isolate private storage. Change the smallest relevant module. Preserve public hashes unless the content review explicitly covers the change.

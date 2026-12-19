@@ -1,6 +1,6 @@
 # Aegis Capital Intelligence
 
-[Local Git workflow and recovery](documentation/development/GIT_WORKFLOW.md)
+For development, use the [existing main checkout](documentation/development/GIT_WORKFLOW.md) and follow [AGENTS.md](AGENTS.md).
 
 Use `.\aegis.ps1 data analyze` to compare [historical statements and ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md) for Microsoft, Apple and Pfizer. Check the review date before relying on a result.
 

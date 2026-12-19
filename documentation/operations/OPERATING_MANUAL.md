@@ -17,9 +17,9 @@ git status --short --branch
 code .
 ```
 
-Check the directory and branch before editing. This review uses `codex/repository-consolidation`. Blank file status means no tracked edits or visible new files. If `code` is missing use VS Code → File → Open Folder. Select PowerShell in its terminal.
+Check the directory and branch before editing. Use only the existing `main` checkout. Stop if another branch is active or a scheduled job is writing. Blank file status means no tracked edits or visible new files. If `code` is missing use VS Code → File → Open Folder. Select PowerShell in its terminal.
 
-**Updating is optional and connected.** On a clean tracking branch with a verified upstream, after backup and authorization to contact GitHub, run `git fetch origin` then `git log --oneline HEAD..'@{upstream}'`. This updates local remote references and lists incoming commits. Inspect changes, especially to dependencies and state. Stop services, then `git pull --ff-only` only when the intended branch can advance directly. These commands may require Git credentials. Stop on divergence, local changes or missing upstream. Keep review branches local. Never reset local work. Repeat [installation](../getting-started/INSTALLATION.md) if the lock changed.
+For an authorized connected update, stop services, back up and follow the [fast-forward procedure](../development/GIT_WORKFLOW.md). Repeat [installation](../getting-started/INSTALLATION.md) if the lock changed.
 
 ## 2. Check the runtime and home
 
