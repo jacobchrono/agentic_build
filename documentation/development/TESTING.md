@@ -27,6 +27,14 @@ Stop on a nonzero exit. `.\aegis.ps1 test` runs pytest through the offline boots
 
 The [workflow](../../.github/workflows/test.yml) provisions dependencies online before offline checks. Its permissions are read-only. Remote CI execution remains unverified. A collection error means an entire module may be untested. Record exact interpreter, missing modules, failures, skips and elapsed time. Never remove failing checks.
 
+## Existing checkout installed from local wheels
+
+Use this path only for an already verified development `.venv` installed from reviewed wheels for the current lock. For a fresh machine use [offline setup](../getting-started/OFFLINE_SETUP.md). A normal uv run can try to synchronize even in offline mode. The cache may lack registry packages when the installed copies came from local wheel paths.
+
+From the root, set the two environment variables above. Run `uv lock --offline --check`, `uv pip check --offline` and `uv sync --offline --locked --check`. The last command previews changes. If it proposes only replacing local wheels with identical registry versions, preserve the environment. Verify the wheel hashes against the lock and confirm the installed versions match before continuing. If versions differ or dependencies are missing, stop and repair the installation.
+
+For the compile, Ruff, link, site and pytest commands above, insert `--no-sync` after `--locked`. For example, run `uv run --offline --locked --no-sync pytest -q`. This tests the installed environment without updating it. It does not verify a clean install.
+
 ## Current limitations and roadmap
 
 Windows CPython 3.12.14 with uv 0.9.26 passed the locked dependency, compile, Ruff, site and link checks on December 18, 2026. Pytest reported 150 passes, three Windows symlink skips and 162 dependency warnings. Native junction and hard-link cases ran separately and passed. Windows error 1314 skips only creation of a symbolic link. On an approved host with symlink privileges, require these cases to run too. An access-denied error for NTFS links in a restricted sandbox is a separate environment failure. Use native Windows temporary storage. Do not relax permissions on private data.

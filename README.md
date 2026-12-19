@@ -1,11 +1,5 @@
 # Aegis Capital Intelligence
 
-[Local Git workflow and recovery](documentation/development/GIT_WORKFLOW.md)
-
-Use `.\aegis.ps1 data analyze` to compare [historical statements and ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md) for Microsoft, Apple and Pfizer. Check the review date before relying on a result.
-
-From the checkout, run `.\aegis.ps1 data status` for [offline financial coverage, missing fields and lineage](documentation/data/FINANCIAL_WAREHOUSE.md).
-
 A local investment research workbench maintained by Jacob Clement. Aegis connects reported earnings to cash flow, filing evidence and borrowing conditions. An analyst can investigate a company, identify missing assumptions and save a private research draft for human review.
 
 **Functional prototype · Research only.** No live orders, custody or investment advice. Historical coverage is selective and does not establish index membership, current valuation or investment performance.
@@ -40,6 +34,18 @@ Enter a private operator password at the prompt. Visit [the library](http://127.
 ```
 
 The valuation records unavailable inputs. HTML drafts and results stay under `AEGIS_HOME`, normally `$HOME\.aegis-offline`. Never put a private home in a checkout or publish its contents. See the [operating manual](documentation/operations/OPERATING_MANUAL.md) and [printable reference](documentation/operations/QUICK_REFERENCE.md).
+
+## Inspect saved financial data
+
+From the checkout root, use these offline commands after setup.
+
+| Command | What to check |
+| --- | --- |
+| `.\aegis.ps1 data status` | [Coverage, missing fields and provenance](documentation/data/FINANCIAL_WAREHOUSE.md) |
+| `.\aegis.ps1 data analyze` | [Historical statements and ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md) for Microsoft, Apple and Pfizer |
+| `.\aegis.ps1 data ratios MSFT` | [Extended historical ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md#extended-historical-ratios) and reasons a metric may be withheld |
+
+Check the review date before relying on any result.
 
 ## What runs where
 
@@ -79,6 +85,6 @@ Python, pandas, NumPy, statsmodels, DuckDB, PyArrow and SQLite handle analysis a
 | [pyproject.toml](pyproject.toml) and [uv.lock](uv.lock) | Project and dependency resolution |
 | `docs-internal/` and `release/` | Ignored local review records and build artifacts |
 
-Start with [offline setup](documentation/getting-started/OFFLINE_SETUP.md), [data and refresh](documentation/data/DATA_MANAGEMENT.md), [financial methodology](documentation/financial-models/FINANCIAL_METHODOLOGY.md), [agents](documentation/agents/AGENT_OPERATIONS.md), [backup](documentation/operations/BACKUP_AND_RECOVERY.md) or [testing](documentation/development/TESTING.md). Read [security](SECURITY.md) before sharing. Public-source availability does not establish redistribution rights. Git history can retain material removed from the current site.
+For checkout maintenance, follow the [local Git workflow and recovery guide](documentation/development/GIT_WORKFLOW.md).
 
-Use `.\aegis.ps1 data ratios MSFT` for [extended historical ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md#extended-historical-ratios) and review all eligibility holds.
+Start with [offline setup](documentation/getting-started/OFFLINE_SETUP.md), [data and refresh](documentation/data/DATA_MANAGEMENT.md), [financial methodology](documentation/financial-models/FINANCIAL_METHODOLOGY.md), [agents](documentation/agents/AGENT_OPERATIONS.md), [backup](documentation/operations/BACKUP_AND_RECOVERY.md) or [testing](documentation/development/TESTING.md). Read [security](SECURITY.md) before sharing. Public-source availability does not establish redistribution rights. Git history can retain material removed from the current site.
