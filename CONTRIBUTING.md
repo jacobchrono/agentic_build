@@ -1,5 +1,7 @@
 # Development workflow
 
+Jacob alone pushes. Use the [environment guide](documentation/development/DEVELOPMENT_ENVIRONMENT.md) before accepting cloud work. Local commits here are for authorized integration.
+
 Follow [AGENTS.md](AGENTS.md). Use only the existing `main` checkout. Commit reviewed changes locally on `main`. Do not create branches, worktrees, additional checkouts or pull requests. Any exception requires explicit approval from Jacob for that task.
 
 For financial changes preserve the [warehouse contract](documentation/data/FINANCIAL_WAREHOUSE.md), compare source hashes and test missing values, revisions and cutoff behavior offline.

@@ -15,7 +15,7 @@ Use the existing Aegis checkout. Check that the root is the approved project, th
     git fetch origin
     git merge --ff-only origin/main
 
-A remote is another repository. Origin names the configured GitHub remote. Fetch updates local knowledge of remote commits. Pull combines fetch and integration. A branch points to a commit. A fast-forward moves that pointer along existing history. A merge joins histories. Rebase recreates commits on another base. Never rewrite shared history. A worktree is an extra checkout sharing the repository. Use only the existing main checkout. No new branches, worktrees, detached development, duplicate checkouts or pull requests. Any exception requires Jacob's explicit approval for the specific task. Scheduled jobs must acquire the shared exclusive lock before writing and stop if another job owns it.
+A remote is another repository. Origin names the configured GitHub remote. Fetch updates local knowledge of remote commits. Pull combines fetch and integration. A branch points to a commit. A fast-forward moves that pointer along existing history. A merge joins histories. Rebase recreates commits on another base. Never rewrite shared history. A worktree is an extra checkout sharing the repository. Use only the existing main checkout. No new branches, worktrees, detached development, duplicate checkouts or pull requests. Any exception requires Jacob's explicit approval for the specific task. A Windows lock cannot coordinate cloud tasks. Follow the sequential handoff below.
 
 After editing, follow [testing](TESTING.md). Example for a README change from the root with the installed virtual environment.
 
@@ -31,17 +31,7 @@ A commit records staged content locally. Select individual files and inspect the
 
 ## GitHub synchronization
 
-Push transfers commits. Only after explicit approval for publication and the potential [Pages rebuild](../website/WEBSITE_MAINTENANCE.md), review all outgoing commits and the nine-file site.
-
-    git log --oneline origin/main..main
-    git diff --stat origin/main..main
-    .\.venv\Scripts\python.exe scripts/check_site.py
-    git push --dry-run origin main:main
-    git push origin main:main
-    git fetch origin
-    git rev-list --left-right --count main...origin/main
-
-Expect two zeros. Desktop calls this Push origin. A dry run cannot guarantee server acceptance. On rejection retain the exact error privately. Check authentication, remote, divergence and unpublished objects before changing anything. Never force a push. If the checkout shows unexpected copies under docs, stop publication and compare with the reviewed site manifest.
+Jacob alone publishes. Follow [owner review and synchronization](DEVELOPMENT_ENVIRONMENT.md) and check the [Pages impact](../website/WEBSITE_MAINTENANCE.md) before any push. Automated jobs must never publish. The Windows checkout is reserved for operation, authorized integration, recovery and verification.
 
 ## Structure, releases and recovery
 

@@ -9,6 +9,7 @@ dashboard                    cached website at http://127.0.0.1:8000 (Ctrl+C)
 doctor | inventory           private health checks | read-only coverage
 start | health | status | stop   private console on port 3000 (foreground)
 research | value PFE         private HTML draft | valuation JSON
+lab [--validate]             synthetic modeling lab on loopback port 8765
 reports | demo               synthetic reports | one mock committee cycle
 ops history | ops trace ID | ops verify ID
 test                         offline pytest suite

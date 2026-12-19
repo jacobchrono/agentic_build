@@ -5,6 +5,9 @@
 !src/aegis/*.py
 !src/aegis/source_policy.csv
 !src/aegis/research.html
+!src/aegis/lab.html
+!src/aegis/performance.html
+!src/aegis/operating_forecast.html
 !src/aegis/ops/*.py
 !src/aegis/ops/ui/index.html
 !src/aegis/ops/ui/library.html

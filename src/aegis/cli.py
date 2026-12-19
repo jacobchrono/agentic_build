@@ -5,6 +5,11 @@ from pathlib import Path
 
 
 def main():
+    if sys.argv[1:2] == ["lab"]:
+        from .lab import main as lab_main
+
+        return lab_main(sys.argv[2:])
+
     if sys.argv[1:2] == ["value"]:
         from .valuation_cli import main as valuation_main
 

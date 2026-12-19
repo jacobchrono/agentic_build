@@ -1,5 +1,7 @@
 # Source and runtime architecture
 
+The [synthetic lab](../DEMO.md) runs in its own loopback process. It reuses the warehouse and screen in an isolated temporary catalog. Browser storage holds optional scenario inputs. The static site and private console have independent lifecycles.
+
 The [review warehouse](../data/FINANCIAL_WAREHOUSE.md) normalizes the approved JSON in a separate DuckDB. The operational ledger and synthetic catalog stay independent. The new statement adapter is opt-in.
 
 One checkout owns the package and site. [Paths](../../src/aegis/paths.py) resolves the root from the installed editable source, independent of the shell. The two release wrappers served identical code and complicated relative paths. Build kits from the reviewed source instead. Keep the site beside the project so offline evidence and public views read the same bytes.

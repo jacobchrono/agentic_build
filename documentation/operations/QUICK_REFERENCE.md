@@ -1,5 +1,7 @@
 # Aegis desk reference
 
+[Synthetic lab](../DEMO.md) · `.\aegis.ps1 lab` · [port 8765](http://127.0.0.1:8765/) · Ctrl+C
+
 `.\aegis.ps1 data analyze` compares the pilot companies. `.\aegis.ps1 data issues` reviews the entire extract. See [historical performance](../financial-models/FINANCIAL_METHODOLOGY.md).
 
 Use `.\aegis.ps1 data status` for health and `.\aegis.ps1 data lineage PFE fcf` for quarterly cash inputs. See [inspection commands](../data/FINANCIAL_WAREHOUSE.md).

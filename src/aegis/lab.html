@@ -1,0 +1,479 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aegis · Synthetic research</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f9;color:#112942;font:14px/1.5 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+header{background:#0e233b;color:white;position:sticky;top:0;z-index:2;padding:14px 4%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+strong{font-size:20px;letter-spacing:2px}
+header small{color:#9be5d6;letter-spacing:1px}
+main{max-width:1580px;margin:auto;padding:20px 4%}
+section,.card{background:white;border:1px solid #dce5ed;border-radius:10px;padding:18px;margin:14px 0;min-width:0}
+h1,h2,p{margin:0 0 12px}
+h1{letter-spacing:-1px;font-size:28px}
+h2{font-size:17px}
+nav,.row,.fields{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+nav{border-bottom:1px solid #d3dee8;margin-bottom:20px}
+button,input,select{border:1px solid #cbd7e2;background:white;color:inherit;border-radius:6px;font:inherit;padding:8px 12px;max-width:100%}
+button{font-weight:600;cursor:pointer}
+button:hover,.active{background:#e5f6f2;color:#096d62}
+nav button{border:0;background:transparent;border-radius:0;padding:12px}
+nav .active{box-shadow:inset 0 -3px #096d62}
+.go{background:#096d62;color:white}
+button:disabled{opacity:.5}
+small,label,.dim{color:#546980;font-size:12px}
+label input{display:block;width:113px;margin-top:5px;color:#112942}
+.fields{gap:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.card{margin:0;padding:15px}
+.card b{display:block;font-size:23px;font-weight:600}
+.scroll{overflow:auto;max-height:470px}
+table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;font-size:13px}
+td,th{text-align:right;padding:9px 11px;border-bottom:1px solid #e5edf2}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white}
+th,th:first-child{background:#edf3f7;color:#47617a;position:sticky;top:0;font-weight:600;z-index:1}
+tr:hover td,.focus{background:#e5f6f2}
+svg{width:100%;display:block}
+#notice,.warn{color:#a33835;overflow-wrap:anywhere}
+.push{margin-left:auto}
+pre{overflow:auto;max-height:380px}
+#guide{background:#e5f6f2;padding:13px;margin-bottom:14px}
+#meta{overflow-wrap:anywhere;margin:10px 0}
+button.link{border:0;padding:0;color:#096d62;background:none}
+#report{font-size:16px;max-width:85ch;line-height:1.8}
+
+</style>
+<header><strong>AEGIS</strong> Capital Intelligence <small class="push">DEMO ENVIRONMENT — SYNTHETIC FINANCIAL DATA</small></header>
+<main><div class="row"><select id="issuer" aria-label="Issuer"></select><button id="tour">Start demo</button><button class="push go" id="run">Run full pipeline</button><button id="reset">Reset demo</button></div>
+<div id="meta" class="dim"></div><nav id="nav"></nav><div id="guide" hidden></div><div id="notice" role="alert"></div><div id="view">Loading the synthetic universe…</div></main>
+<script>
+const $ = id => document.getElementById(id),
+    tabs = ['Overview', 'Pipeline', 'Explorer', 'Model', 'Peers', 'Bonds', 'Quality', 'Research'],
+    steps = [
+        [1, 'Generate the seeded universe with Run full pipeline.'],
+        [1, 'Review measured stage times and warehouse output.'],
+        [2, 'Compare raw and normalized quarterly filings.'],
+        [2, 'Choose annual to inspect historical results.'],
+        [3, 'Follow forecast cash flows into the equity bridge.'],
+        [3, 'Edit growth and click Recalculate.'],
+        [3, 'Compare scenarios and inspect sensitivity.'],
+        [6, 'Choose Balance mismatch and inject the fault.'],
+        [6, 'Inspect the excluded issuer, then restore clean inputs.'],
+        [7, 'Read and export the offline research brief.']
+    ]
+let data, statusLog, key = 'LAB-01',
+    tab = 0,
+    step = -1,
+    scenario = 'Base',
+    custom, brief, shock = 0,
+    busy = false,
+    set = 'annual',
+    page = 0,
+    sort = '',
+    dir = 1,
+    filtered = [],
+    sector = '',
+    timer
+const fmt = x => x == null ? '—' : typeof x === 'number' ? x.toLocaleString('en-US', {
+    maximumFractionDigits: 3
+}) : String(x).replace('T00:00:00.000Z', '')
+const options = a => a.map(x => '<option>' + x + '</option>').join('')
+const stats = obj => '<div class="stats">' + Object.entries(obj).map(([k, v]) => '<div class="card"><small>' + k + '</small><b>' + fmt(v) + '</b></div>').join('') + '</div>'
+
+function table(rows, mode = '') {
+    if (!rows?.length) return '<p class="dim">No matching records.</p>'
+    let cols = Object.keys(rows[0])
+    return '<div class="scroll"><table><thead><tr>' + cols.map(k => '<th>' + (mode === 'sort' ? '<button class="link" data-sort="' + k + '">' + k + ' ↕</button>' : k.replaceAll('_', ' ')) + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r, i) => '<tr>' + cols.map((k, j) => '<td class="' + (mode === 'grid' && i === 2 && j === 3 ? 'focus' : '') + '">' + (k === 'security' ? '<button class="link" data-key="' + r[k] + '">' + r[k] + '</button>' : fmt(r[k])) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'
+}
+
+function chart(title, series, labels) {
+    let all = series.flatMap(s => s[1]),
+        lo = Math.min(...all),
+        hi = Math.max(...all),
+        colors = ['#096d62', '#326ac0', '#c68227', '#913f89']
+    return '<section><h2>' + title + '</h2>' + series.map(([k, a], i) => '<b style="color:' + colors[i] + '">' + k + ' ' + fmt(a.at(-1)) + '</b> &nbsp; ').join('') + '<svg viewBox="0 0 520 178" role="img" aria-label="' + title + '">' + [0, .5, 1].map(t => '<path stroke="#dae4ea" d="M65 ' + (15 + t * 130) + 'H510"/><text x="0" y="' + (19 + t * 130) + '" font-size="11" fill="#546980">' + fmt(Math.round((hi - (hi - lo) * t) * 10) / 10) + '</text>').join('') + series.map(([k, a], i) => '<polyline fill="none" stroke="' + colors[i] + '" stroke-width="2.5" points="' + a.map((v, j) => (65 + 445 * j / (a.length - 1)) + ',' + (145 - 130 * (v - lo) / (hi - lo || 1))).join(' ') + '"/>').join('') + '<text x="65" y="170" font-size="12">' + labels[0] + '</text><text x="510" y="170" text-anchor="end" font-size="12">' + labels.at(-1) + '</text></svg></section>'
+}
+async function api(path, body) {
+    let r = await fetch(path, body ? {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+    } : {})
+    let x = await r.json();
+    if (!r.ok) throw Error(x.detail || 'Request failed');
+    return x
+}
+window.onunhandledrejection = e => $('notice').textContent = e.reason.message
+async function load() {
+    const id = key
+    let result = await api('/data?key=' + key + '&shock=' + shock)
+    if (id !== key) return
+    data = result;
+    statusLog = await api('/status')
+    $('issuer').innerHTML = Object.entries(data.keys).map(([k, v]) => '<option value="' + k + '">' + k + ' · ' + v + '</option>').join('')
+    $('issuer').value = key
+    $('meta').textContent = 'Offline · USD millions except prices and bonds · As of ' + data.asof + ' · Seed ' + data.seed + ' · Run ' + data.run + ' · Snapshot ' + data.snapshot.slice(0, 12)
+    render()
+}
+
+function select(k) {
+    key = k;
+    custom = brief = null;
+    scenario = 'Base';
+    page = 0;
+    load()
+}
+$('issuer').onchange = e => select(e.target.value)
+
+function pipeline() {
+    return '<section><h2>Execution log</h2>' + table(statusLog.events.map(e => ({
+        stage: e.stage,
+        status: e.status,
+        received: e.received,
+        output: e.output,
+        rejected: e.rejected,
+        ms: e.ms,
+        start: e.start,
+        end: e.end,
+        detail: e.detail
+    }))) + '</section><section><h2>Recent runs · current session</h2>' + table(statusLog.history.map(({
+        events,
+        ...r
+    }) => r).reverse()) + '</section>'
+}
+async function run(fault = 0) {
+    if (busy) return
+    busy = true;
+    tab = 1;
+    custom = brief = null;
+    scenario = 'Base';
+    $('notice').textContent = '';
+    $('view').textContent = 'Starting pipeline…'
+    document.querySelectorAll('main button,main select').forEach(b => b.disabled = true)
+    timer = setInterval(async () => {
+        let s = await api('/status');
+        if (busy) {
+            statusLog = s;
+            $('view').innerHTML = pipeline()
+        }
+    }, 350)
+    try {
+        await api('/run?key=' + key + '&fault=' + fault, {});
+        await load()
+    } catch (e) {
+        $('notice').textContent = e.message;
+        statusLog = await api('/status');
+        $('view').innerHTML = pipeline()
+    } finally {
+        clearInterval(timer);
+        busy = false;
+        document.querySelectorAll('main button,main select').forEach(b => b.disabled = false)
+    }
+}
+$('run').onclick = () => run()
+const storageKey = () => 'aegis-lab-v1-' + data.seed + '-' + data.asof + '-' + key
+$('reset').onclick = () => {
+    if (confirm('Clear saved scenarios for this demo seed and date, then rebuild clean inputs?')) {
+        let old = key;
+        for (key of Object.keys(data.keys)) localStorage.removeItem(storageKey());
+        key = old;
+        shock = 0;
+        run()
+    }
+}
+
+function render() {
+    $('notice').textContent = ''
+    $('nav').innerHTML = tabs.map((x, i) => '<button data-tab="' + i + '" class="' + (i === tab ? 'active' : '') + '">' + x + '</button>').join('')
+    $('guide').hidden = step < 0
+    if (step >= 0) $('guide').innerHTML = '<b>' + (step + 1) + ' / 10</b> &nbsp; ' + steps[step][1] + ' <button id="next">' + (step === 9 ? 'Finish' : 'Next') + '</button> <button id="exit">Exit</button>'
+    const v = $('view'),
+        a = data.annual,
+        p = data.prices,
+        c = data.counts,
+        d = data.universe.find(x => x.security === key),
+        m = data.macro
+    let heading = '<h1>' + data.keys[key] + '</h1>'
+    if (!d) heading += '<section class="warn">Quarantined · ' + data.errors[key] + '. Open Quality to recover.</section>'
+    v.innerHTML = heading
+    if (tab === 1) {
+        v.innerHTML = '<div class="row"><button id="retry">Retry from clean inputs</button><button data-tab="2">Inspect stage outputs</button><button data-tab="3">Selected issuer model</button></div>' + (Object.keys(data.errors).length ? '<p class="warn">Issuer quarantined. Open Quality for details and recovery.</p>' : '') + pipeline();
+        return
+    }
+    if (tab === 6) {
+        v.innerHTML += stats({
+            'Issuer batches': 30,
+            'Accepted': data.universe.length,
+            'Quarantined': 30 - data.universe.length,
+            'Excluded filings': c.raw - c.clean,
+            'Acceptance %': 100 * data.universe.length / 30
+        }) + '<section><h2>Controlled fault · ' + key + '</h2><select id="fault">' + options(statusLog.faults.slice(1)) + '</select> <button id="inject">Inject & run</button> <button id="repair">Restore clean inputs</button><p>Each run regenerates the seed and applies at most one fault. Inspect raw rows in Explorer.</p>' + table(Object.entries(data.errors).map(([security, issue]) => ({
+            security,
+            issue
+        }))) + '</section>' + pipeline();
+        return
+    }
+    if (tab === 2) {
+        v.innerHTML += '<section><div class="row"><select id="dataset">' + options(['annual', 'raw', 'clean', 'normalized', 'prices', 'macro', 'screen', 'universe', 'bonds']) + '</select><input id="query" placeholder="Find period or value"><button id="csv">CSV</button><button id="json">JSON</button></div><p class="dim">Raw → accepted quarterly rows → warehouse normalized fields → annual sums and closing balances. Macro, bonds and universe span all issuers. Ratios are fractions.</p><div id="rows"></div><details><summary>First visible record · JSON</summary><pre id="record"></pre></details></section>'
+        $('dataset').value = set;
+        $('dataset').onchange = e => {
+            set = e.target.value;
+            page = 0;
+            sort = '';
+            explore()
+        };
+        $('query').oninput = () => {
+            page = 0;
+            explore()
+        };
+        explore();
+        return
+    }
+    if (tab === 5) {
+        v.innerHTML += '<section><h2>Issue-date pricing · USD per $1,000 face</h2>Combined yield shock (bp) <input id="bp" type="number" min="-500" max="500" value="' + shock + '"> <button id="reprice">Reprice</button><p>Annual rates in fractions · semiannual coupons · current curves plus issuer premium</p>' + table(data.bonds) + '</section>';
+        return
+    }
+    if (!d) return
+    let models = {
+            ...data.models,
+            ...(custom ? {
+                Custom: custom
+            } : {})
+        },
+        current = models[scenario],
+        b = current.bridge
+    if (tab === 0) {
+        v.innerHTML += stats({
+            'Issuers': data.universe.length,
+            'Price rows': c.prices,
+            'Accepted filings': c.clean,
+            'Bond issues': c.bonds,
+            'Scenario runs': c.briefs * 3,
+            'Quarantined': 30 - data.universe.length
+        }) + '<div class="grid">' + chart('Annual operations · USD m', ['revenue', 'ebitda', 'fcf'].map(k => [k, a.map(r => r[k])]), a.map(r => r.period.slice(0, 4))) + chart('Total return · rebased to 100', [
+            [key, p.map(r => 100 * r.adjusted / p[0].adjusted)],
+            ['Market', m.map(r => 100 * r.benchmark / m[0].benchmark)]
+        ], p.map(r => r.session.slice(0, 10))) + '</div><section><div class="row"><h2>Coverage · base case</h2><select id="sector">' + options(['All sectors', ...new Set(data.universe.map(r => r.sector))]) + '</select></div><div id="coverage"></div></section><section><h2>Trace a metric for the selected issuer</h2><div class="row"><button data-trace="revenue">Sales</button><button data-trace="margin">EBITDA margin</button><button data-trace="fcf">Free cash flow</button><button data-trace="fair">Fair value</button></div><div id="trail"></div></section>'
+        $('sector').value = sector || 'All sectors';
+        $('sector').onchange = e => {
+            sector = e.target.value;
+            render()
+        };
+        $('coverage').innerHTML = table(data.universe.filter(r => !sector || sector === 'All sectors' || sector === r.sector).map(({
+            security,
+            name,
+            sector,
+            price,
+            fair,
+            revenue,
+            margin,
+            leverage
+        }) => ({
+            security,
+            name,
+            sector,
+            price,
+            fair,
+            revenue,
+            margin,
+            leverage
+        })));
+        return
+    }
+    if (tab === 4) {
+        let peers = data.universe.filter(r => r.sector === d.sector && r.security !== key)
+        let rows = ['EV_sales', 'EV_EBITDA', 'PE', 'PB', 'P_FCF', 'yield_div'].map(k => {
+            let z = peers.map(r => r[k]).filter(x => x != null).sort((a, b) => a - b),
+                q = t => {
+                    let i = t * (z.length - 1);
+                    return z.length ? z[Math.floor(i)] + (i % 1) * (z[Math.ceil(i)] - z[Math.floor(i)]) : null
+                },
+                med = q(.5),
+                ev = k.startsWith('EV'),
+                implied = t => d[k] > 0 && q(t) != null && k !== 'yield_div' ? ((d.market_cap + (ev ? d.net_debt : 0)) * q(t) / d[k] - (ev ? d.net_debt : 0)) / data.annual.at(-1).shares : null;
+            return {
+                metric: k,
+                company: d[k],
+                mean: z.length ? z.reduce((a, b) => a + b) / z.length : null,
+                p25: q(.25),
+                median: med,
+                p75: q(.75),
+                premium_pct: med && d[k] != null ? 100 * (d[k] / med - 1) : null,
+                low: implied(.25),
+                mid: implied(.5),
+                high: implied(.75)
+            }
+        })
+        v.innerHTML += '<section><h2>' + d.sector + ' · excluding selected issuer</h2>' + table(rows) + '</section><section>' + table([d, ...peers]) + '</section>';
+        return
+    }
+    if (tab === 7) {
+        v.innerHTML += '<section><h2>' + scenario + ' · scripted research</h2><p id="report"></p><button id="export">Export evidence & report</button></section>' + table([b]);
+        $('report').textContent = (scenario === 'Custom' ? brief : data.brief[scenario]);
+        $('export').onclick = () => save(JSON.stringify({
+            environment: 'SYNTHETIC',
+            run: data.run,
+            snapshot: data.snapshot,
+            report: $('report').textContent,
+            scenario,
+            current,
+            annual: a
+        }, null, 2), 'json');
+        return
+    }
+    let fields = Object.entries(current.inputs).filter(([k]) => !['debt_weight', 'equity_cost'].includes(k))
+    v.innerHTML += '<div class="row">' + Object.keys(models).map(k => '<button data-case="' + k + '" class="' + (scenario === k ? 'active' : '') + '">' + k + '</button>').join('') + '<button id="restore">Reset inputs</button><button id="save">Save locally</button><button id="saved">Load saved</button></div><section><h2>Operating assumptions · % except shares (m)</h2><form id="form"><div class="fields">' + fields.map(([k, x]) => '<label>' + k + '<input required type="number" step="any" name="' + k + '" value="' + fmtNum(x) + '"></label>').join('') + '<button class="go">Recalculate</button></div></form><small>Base cost of equity ' + current.inputs.equity_cost + '% · debt weight ' + current.inputs.debt_weight + '% · WACC is independently editable.</small></section>' + stats({
+        'Market $': b.market,
+        'Fair value $': b.fair,
+        'Upside %': b.upside_pct,
+        'Enterprise $m': b.enterprise,
+        'Equity $m': b.equity
+    }) + '<div class="grid">' + ['revenue', 'fcff'].map(k => chart(k === 'fcff' ? 'Unlevered cash flow · USD m' : 'Projected sales · USD m', Object.entries(models).map(([name, z]) => [name, z.forecast.map(x => x[k])]), current.forecast.map(x => x.year))).join('') + '</div><section><h2>Forecast · ' + scenario + '</h2>' + table(current.forecast) + '</section><section><h2>Equity bridge · discounted FCFF + PV of terminal value − net debt</h2>' + table(Object.entries(models).map(([name, z]) => ({
+        name,
+        ...z.bridge
+    }))) + '</section><section><h2>Value per share · WACC × terminal growth</h2>' + table(current.grid, 'grid') + '<small>Blank values indicate invalid growth, nonpositive terminal flow or no residual equity.</small></section>'
+    $('form').onsubmit = e => {
+        e.preventDefault();
+        calculate(Object.fromEntries([...new FormData(e.target)].map(([k, x]) => [k, Number(x)])))
+    }
+    $('save').onclick = () => {
+        localStorage.setItem(storageKey(), JSON.stringify(current.inputs));
+        $('save').textContent = 'Saved'
+    }
+    $('saved').onclick = () => {
+        let x = localStorage.getItem(storageKey());
+        if (x) calculate(JSON.parse(x));
+        else $('notice').textContent = 'No saved inputs for this issuer.'
+    }
+}
+
+function fmtNum(x) {
+    return +x.toFixed(5)
+}
+async function calculate(inputs) {
+    let id = key,
+        r = await api('/model?key=' + key + '&run=' + data.run, inputs);
+    if (key !== id || busy) return;
+    custom = r.result;
+    brief = r.brief;
+    scenario = 'Custom';
+    render()
+}
+
+function trace(metric) {
+    let a = data.annual.at(-1)
+    if (!a) return
+    let q = data.clean.slice(-4)
+    let trail = q.map(r => ({
+        period: r.period.slice(0, 10),
+        available: r.available_at.slice(0, 10),
+        revenue: r.revenue,
+        ebitda: r.ebitda,
+        ocf: r.ocf,
+        capex: r.capex,
+        fcf: r.ocf - r.capex
+    }))
+    let r = data.universe.find(x => x.security === key)
+    let lines = {
+        margin: 'EBITDA / sales = ' + fmt(a.ebitda) + ' / ' + fmt(a.revenue) + ' = ' + fmt(r.margin),
+        fcf: 'Operating cash flow - capital spending = ' + fmt(a.ocf) + ' - ' + fmt(a.capex) + ' = ' + fmt(a.fcf),
+        revenue: 'Sum of the four quarterly revenues = ' + fmt(a.revenue),
+        fair: 'Base enterprise value less net debt, divided by shares. See Model for discounted annual cash flows and the full bridge.'
+    }
+    $('trail').innerHTML = '<h2>' + key + ' / ' + metric + '</h2>' + lines[metric] + table(trail) + '<small>Snapshot ' + data.snapshot.slice(0, 16) + ' / USD m / normalized revenue, OCF and capex with operating detail from accepted filings</small>'
+}
+
+function explore() {
+    let q = $('query').value.toLowerCase()
+    filtered = (data[set] || []).filter(x => JSON.stringify(x).toLowerCase().includes(q))
+    if (sort) filtered.sort((a, b) => dir * (typeof a[sort] === 'number' ? a[sort] - b[sort] : String(a[sort]).localeCompare(String(b[sort]), 'en', {
+        numeric: true
+    })))
+    let rows = filtered.slice(page * 20, page * 20 + 20)
+    $('rows').innerHTML = table(rows, 'sort') + '<button id="prev" ' + (!page ? 'disabled' : '') + '>Previous</button> ' + (page + 1) + ' / ' + Math.max(1, Math.ceil(filtered.length / 20)) + ' · ' + filtered.length + ' records <button id="more" ' + ((page + 1) * 20 >= filtered.length ? 'disabled' : '') + '>Next</button>'
+    $('record').textContent = JSON.stringify(rows[0] || {}, null, 2)
+}
+
+function save(body, ext) {
+    let link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([body]));
+    link.download = 'AEGIS-SYNTHETIC-' + key + '-' + data.run + '.' + ext;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+document.onclick = e => {
+    if (busy || !data) return
+    let el = e.target,
+        t = el.dataset
+    if (t.tab !== undefined) {
+        tab = +t.tab;
+        render()
+    }
+    if (t.trace) trace(t.trace);
+    if (t.key) {
+        tab = 0;
+        select(t.key)
+    }
+    if (t.case) {
+        scenario = t.case;
+        render()
+    }
+    if (t.sort) {
+        sort = t.sort;
+        dir *= -1;
+        explore()
+    }
+    switch (el.id) {
+        case 'tour':
+            step = -1
+        case 'next':
+            step++;
+            if (step === 10) step = -1;
+            else tab = steps[step][0];
+            render();
+            break
+        case 'exit':
+            step = -1;
+            render();
+            break
+        case 'restore':
+            scenario = 'Base';
+            custom = brief = null;
+            render();
+            break
+        case 'prev':
+            page--;
+            explore();
+            break
+        case 'more':
+            page++;
+            explore();
+            break
+        case 'inject':
+            run($('fault').selectedIndex + 1);
+            break
+        case 'retry':
+        case 'repair':
+            run();
+            break
+        case 'reprice':
+            if ($('bp').reportValidity()) {
+                shock = +$('bp').value;
+                load()
+            }
+            break
+        case 'json':
+            save(JSON.stringify({
+                environment: 'SYNTHETIC',
+                snapshot: data.snapshot,
+                dataset: set,
+                rows: filtered
+            }, null, 2), 'json');
+            break
+        case 'csv':
+            if (filtered.length) save(['environment,run,' + Object.keys(filtered[0]).join(','), ...filtered.map(x => 'SYNTHETIC,' + data.run + ',' + Object.values(x).map(v => JSON.stringify(v)).join(','))].join('\n'), 'csv')
+    }
+}
+load()
+</script></html>

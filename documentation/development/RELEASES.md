@@ -1,5 +1,7 @@
 # Local release preparation
 
+Require the [lab](../DEMO.md) module, data generator, model code, HTML, guide, bootstrap and tests in source kits. Check the installed package resource and run lab validation offline before distribution. Never include its generated catalog or exports.
+
 The checkout is authoritative. The editable installation relies on its source and public assets. A source archive is for review and connected installation. A platform kit adds dependency wheels. Keep both on private storage pending license and content review. GitHub Releases would expose material publicly in this repository. No script uploads anything.
 
 ## Source candidate

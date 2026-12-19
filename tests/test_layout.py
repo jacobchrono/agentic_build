@@ -24,7 +24,7 @@ def test_paths(tmp_path, monkeypatch):
     assert (PROJECT / "pyproject.toml").is_file()
     assert SNAPSHOT == PROJECT / "docs" / "snapshot.json"
     assert network.OFFLINE
-    for name in ("research.html", "source_policy.csv", "ops/ui/library.html"):
+    for name in ("lab.html", "research.html", "source_policy.csv", "ops/ui/library.html"):
         assert files("aegis").joinpath(name).read_bytes()
     for name in ("relative", str(PROJECT / "docs"), str(PROJECT / "data")):
         monkeypatch.setenv("AEGIS_HOME", name)

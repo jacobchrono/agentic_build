@@ -1,5 +1,7 @@
 # Backup checklist and Windows recovery
 
+The runtime backup excludes browser storage, lab temporary catalogs and downloaded scenario files. Record seed, cutoff and assumptions and preserve any wanted exports separately. Back up private automation scopes and unintegrated patches on protected storage. See [interrupted work](../development/DEVELOPMENT_ENVIRONMENT.md).
+
 A Git checkout restores source and approved snapshots. Private evidence, licensed inputs, run history, assumptions, model binaries, credentials, local notes and unpublished changes require separate protection.
 
 ## Before changes and after important research

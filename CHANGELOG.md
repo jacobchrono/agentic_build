@@ -1,5 +1,9 @@
 # Change log
 
+## Unreleased modeling lab
+
+Recovered the synthetic lab, scenarios, browser evidence export and bond shocks. Both Windows launchers use the offline bootstrap. Included package and release assets, DCF checks and a temporary storage test. Scheduled development requires verified cloud access.
+
 ## Unreleased development controls
 
 Aligned contributor, website, Windows and recovery instructions with the single main checkout. Documented verification for an existing wheel installation.

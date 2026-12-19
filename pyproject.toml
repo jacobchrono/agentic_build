@@ -32,7 +32,7 @@ build-backend="setuptools.build_meta"
 dev=["pytest","ruff"]
 
 [tool.setuptools.package-data]
-aegis = ["research.html","performance.html","operating_forecast.html","source_policy.csv"]
+aegis = ["lab.html","research.html","performance.html","operating_forecast.html","source_policy.csv"]
 "aegis.ops" = ["ui/*"]
 
 [tool.pytest.ini_options]

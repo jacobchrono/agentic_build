@@ -98,6 +98,10 @@ def main():
         os.execv(PYTHON, args)
     sys.path.insert(0, str(PROJECT / "src"))
     try:
+        if sys.argv[1:2] == ["lab"]:
+            from aegis.lab import main as lab_main
+
+            return lab_main(sys.argv[2:])
         from aegis.offline import main as run
 
         run()

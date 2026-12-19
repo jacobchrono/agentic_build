@@ -23,11 +23,13 @@ docs/quote.html
 docs/quote.js
 docs/snapshot.json
 docs/style.css
+documentation/DEMO.md
 documentation/README.md
 documentation/agents/AGENT_OPERATIONS.md
 documentation/architecture/SYSTEM_ARCHITECTURE.md
 documentation/data/DATA_MANAGEMENT.md
 documentation/data/FINANCIAL_WAREHOUSE.md
+documentation/development/DEVELOPMENT_ENVIRONMENT.md
 documentation/development/GIT_WORKFLOW.md
 documentation/development/RELEASES.md
 documentation/development/TESTING.md
@@ -66,6 +68,10 @@ src/aegis/finance.py
 src/aegis/financial.py
 src/aegis/finnhub.py
 src/aegis/forecast.py
+src/aegis/lab.html
+src/aegis/lab.py
+src/aegis/lab_data.py
+src/aegis/lab_models.py
 src/aegis/network.py
 src/aegis/offline.py
 src/aegis/operating_forecast.html
@@ -126,6 +132,7 @@ tests/test_financial.py
 tests/test_finnhub.py
 tests/test_forecast.py
 tests/test_infrastructure.py
+tests/test_lab.py
 tests/test_layout.py
 tests/test_math.py
 tests/test_offline.py

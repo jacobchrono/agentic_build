@@ -1,5 +1,7 @@
 # Offline verification
 
+For the [lab](../DEMO.md), include `tests/test_lab.py` and the package checks in `tests/test_layout.py`. Run the five-minute tour in a browser separately.
+
 For the historical model run `uv run --offline --locked pytest -q tests/test_performance.py tests/test_financial.py`. The pinned pilot checks fiscal boundaries, individual inputs, missing values, model holds, report escaping and restored output under a different database time zone. A new extract needs an independently verified regression baseline. Retain the original vintage.
 
 For warehouse changes run `uv run --offline --locked pytest -q tests/test_financial.py` before the full suite. Keep package files unchanged during tests because the demo hashes their bytes. Follow the [schema contract](../data/FINANCIAL_WAREHOUSE.md). Next priorities are verified vintage archives, issuer histories and reconciliation coverage.

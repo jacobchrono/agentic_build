@@ -1,5 +1,7 @@
 # Aegis Capital Intelligence
 
+Explore fictional issuers in the [synthetic modeling lab](documentation/DEMO.md). After setup run `.\aegis.ps1 lab` and open [the lab](http://127.0.0.1:8765/). Its scenarios and bond shocks are separate from the saved public data and private research. See [development environments](documentation/development/DEVELOPMENT_ENVIRONMENT.md) for the cloud automation hold and owner publication steps.
+
 For development, use the [existing main checkout](documentation/development/GIT_WORKFLOW.md) and follow [AGENTS.md](AGENTS.md).
 
 Use `.\aegis.ps1 data analyze` to compare [historical statements and ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md) for Microsoft, Apple and Pfizer. Check the review date before relying on a result.

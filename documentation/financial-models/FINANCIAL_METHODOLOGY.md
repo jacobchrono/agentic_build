@@ -1,5 +1,7 @@
 # Reading financial outputs
 
+For fictional companies see [lab assumptions](../DEMO.md#model-notes). Its simplified five-year FCFF projections and bond shocks are teaching examples. Never combine them with reported observations.
+
 ## Historical performance
 
 From the checkout root after [installation](../getting-started/INSTALLATION.md), use the [review warehouse](../data/FINANCIAL_WAREHOUSE.md). Both commands read local evidence and write to the terminal. No account, provider call, private home, worker or inference is required. The example cutoff reproduces the December 13, 2026 capture as reviewed on December 18.
