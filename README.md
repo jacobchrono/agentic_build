@@ -1,5 +1,7 @@
 # Aegis Capital Intelligence
 
+[Local Git workflow and recovery](documentation/development/GIT_WORKFLOW.md)
+
 Use `.\aegis.ps1 data analyze` to compare [historical statements and ratios](documentation/financial-models/FINANCIAL_METHODOLOGY.md) for Microsoft, Apple and Pfizer. Check the review date before relying on a result.
 
 From the checkout, run `.\aegis.ps1 data status` for [offline financial coverage, missing fields and lineage](documentation/data/FINANCIAL_WAREHOUSE.md).

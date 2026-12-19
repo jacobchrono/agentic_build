@@ -28,6 +28,7 @@ documentation/agents/AGENT_OPERATIONS.md
 documentation/architecture/SYSTEM_ARCHITECTURE.md
 documentation/data/DATA_MANAGEMENT.md
 documentation/data/FINANCIAL_WAREHOUSE.md
+documentation/development/GIT_WORKFLOW.md
 documentation/development/RELEASES.md
 documentation/development/TESTING.md
 documentation/financial-models/FINANCIAL_METHODOLOGY.md
@@ -45,6 +46,7 @@ scripts/audit.py
 scripts/check_bond_views.py
 scripts/check_docs.py
 scripts/check_offline.py
+scripts/check_repository.py
 scripts/check_site.py
 scripts/convert.sh
 scripts/openoffice_export.py
@@ -53,6 +55,7 @@ scripts/release.py
 scripts/site-sha256.json
 src/aegis/__init__.py
 src/aegis/agents.py
+src/aegis/analytics.py
 src/aegis/bonds.py
 src/aegis/cli.py
 src/aegis/company.py
@@ -111,6 +114,7 @@ src/aegis/valuation_cli.py
 src/aegis/warehouse.py
 tests/conftest.py
 tests/test_agents.py
+tests/test_analytics.py
 tests/test_bonds.py
 tests/test_cached_workflow.py
 tests/test_committee.py
@@ -126,8 +130,8 @@ tests/test_layout.py
 tests/test_math.py
 tests/test_offline.py
 tests/test_onboarding.py
-tests/test_operations.py
 tests/test_operating_forecast.py
+tests/test_operations.py
 tests/test_performance.py
 tests/test_private_coverage.py
 tests/test_public.py

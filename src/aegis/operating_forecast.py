@@ -175,7 +175,10 @@ def _company(company,stress):
         "plus_one_pp":sensitivity,"holdouts":_holdouts(history)}
 
 
-def operating_forecast(report,symbol=None,*,stress=Stress()):
+_DEFAULT_STRESS = Stress()
+
+
+def operating_forecast(report,symbol=None,*,stress=_DEFAULT_STRESS):
     """Project flows independently of discount rates, tax, prices and recommendations."""
     if not isinstance(stress,Stress):
         raise TypeError("use a validated Stress")

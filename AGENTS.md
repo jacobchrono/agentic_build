@@ -1,5 +1,7 @@
 # Aegis development rules
 
+Use the existing main checkout for routine work. Inspect status and preserve all user changes. Explain any specific recovery or isolation need before using a temporary branch or worktree. Integrate validated work promptly when authorized. Follow the [Git workflow](documentation/development/GIT_WORKFLOW.md). Update documentation, test, inspect the staged diff and commit only intended files locally. Never rewrite shared history or force-push. Require explicit current-task authorization for remote publication, pushes and deployments.
+
 Maintain a single-operator, research-only investment analysis tool. Preserve user work. Inspect Git status, affected paths and private state before changes.
 
 - Use one [src package](src/aegis/cli.py), root project and lock, tests and scripts. No release copies in development or the site. Use uv with CPython 3.12. Reuse dependencies and avoid unnecessary refactoring.

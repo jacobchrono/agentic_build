@@ -20,3 +20,7 @@ Added [offline financial inspection](documentation/data/FINANCIAL_WAREHOUSE.md),
 - Added a PowerShell launcher, local static preview, release manifest and publication checks. Kept the private home default. Relative homes, conflicting state and in-project backup destinations are refused. Inventory no longer initializes a home.
 - Deferred database, forecast and calendar imports until required. Updated Docker paths and disabled automatic service restart. Synthetic run fingerprints may change because the pipeline hashes Python source.
 - Consolidated operator documentation and isolated internal review files from ordinary staging. See [historical records](documentation/reference/HISTORICAL_DOCUMENTATION.md) and [verification limits](documentation/development/TESTING.md).
+
+## Repository maintenance
+
+Consolidated the financial work on main, added offline Git checks and included the analytics module and forecast regression in release kits.

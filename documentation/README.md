@@ -24,6 +24,7 @@ Jacob Clement maintains this documentation. Each row points to the procedure to 
 | Diagnose an error | [Troubleshooting](operations/TROUBLESHOOTING.md) |
 | Understand component responsibilities and configuration | [Architecture](architecture/SYSTEM_ARCHITECTURE.md) |
 | Run tests, check limitations and see the roadmap | [Verification](development/TESTING.md) |
+| Manage Git, synchronize or recover | [Git workflow](development/GIT_WORKFLOW.md) |
 | Develop a feature | [Contributing](../CONTRIBUTING.md) |
 | Build a release | [Release management](development/RELEASES.md) |
 | Recover old plans or manuals | [Historical records](reference/HISTORICAL_DOCUMENTATION.md) |

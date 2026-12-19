@@ -50,3 +50,18 @@ private/
 *.jsonl
 credentials.*
 secrets.*
+
+# Local development and distribution artifacts
+/venv/
+/env/
+/.mypy_cache/
+/htmlcov/
+/credentials/
+/secrets/
+*.7z
+*.msi
+*.pkl
+*.joblib
+Thumbs.db
+Desktop.ini
+.DS_Store
